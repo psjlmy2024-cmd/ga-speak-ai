@@ -449,6 +449,178 @@ margin-top: 6px;
 }
 .btn-danger:active { transform: scale(0.98); }
 
+/* 엔진 선택 & 멀티 엔진(설정) */
+.engine-bar { display: flex; align-items: center; justify-content: center; gap: 6px; flex-wrap: wrap; }
+.engine-chips { display: flex; gap: 6px; flex-wrap: wrap; justify-content: center; }
+.engine-chip {
+background: var(--surface);
+border: 1px solid rgba(255,255,255,0.1);
+color: var(--text-sub);
+padding: 5px 11px;
+border-radius: 14px;
+font-size: 11px;
+font-weight: 700;
+cursor: pointer;
+white-space: nowrap;
+transition: all 0.15s;
+}
+.engine-chip.active { background: rgba(99, 102, 241, 0.22); color: #C7D2FE; border-color: var(--primary); }
+.engine-chip[data-engine="azure"].active { background: rgba(14, 165, 233, 0.2); color: #7DD3FC; border-color: #38BDF8; }
+.engine-chip[data-engine="dual"].active { background: rgba(168, 85, 247, 0.22); color: #D8B4FE; border-color: #A855F7; }
+.engine-gear {
+background: var(--surface);
+border: 1px solid rgba(255,255,255,0.12);
+color: #E2E8F0;
+width: 30px;
+height: 30px;
+border-radius: 50%;
+font-size: 14px;
+cursor: pointer;
+display: flex;
+align-items: center;
+justify-content: center;
+padding: 0;
+flex: 0 0 auto;
+}
+.engine-notice {
+display: none;
+background: rgba(245, 158, 11, 0.1);
+border: 1px solid rgba(245, 158, 11, 0.35);
+border-radius: 12px;
+padding: 10px 12px;
+font-size: 12px;
+color: #FDE68A;
+line-height: 1.5;
+text-align: left;
+width: 100%;
+}
+.engine-notice-btns { display: flex; gap: 8px; margin-top: 8px; flex-wrap: wrap; }
+.btn-mini {
+background: var(--surface-light);
+border: 1px solid rgba(255,255,255,0.15);
+color: #E2E8F0;
+padding: 6px 10px;
+border-radius: 10px;
+font-size: 11px;
+font-weight: 700;
+cursor: pointer;
+}
+.btn-mini.primary { background: var(--primary); border-color: var(--primary-dark); color: #FFF; }
+.btn-mini:active, .engine-chip:active, .engine-gear:active { transform: scale(0.96); }
+
+/* Azure 음소(IPA) 배지 */
+.ipa-row { display: flex; flex-wrap: wrap; gap: 3px; margin-top: 4px; justify-content: center; }
+.ipa-badge { font-size: 9px; font-weight: 700; padding: 1px 5px; border-radius: 4px; background: rgba(148,163,184,0.18); color: #CBD5E1; white-space: nowrap; }
+.ipa-badge.good { background: rgba(16,185,129,0.18); color: #34D399; }
+.ipa-badge.warn { background: rgba(245,158,11,0.18); color: #FBBF24; }
+.ipa-badge.bad { background: rgba(239,68,68,0.18); color: #F87171; }
+.scores-grid.four { grid-template-columns: repeat(2, 1fr); }
+
+/* 듀얼 엔진 비교 카드 */
+.compare-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
+.compare-card {
+background: rgba(15, 23, 42, 0.6);
+border-radius: 14px;
+padding: 12px 10px;
+border: 1px solid rgba(255,255,255,0.08);
+text-align: center;
+}
+.compare-card.a { border-color: rgba(56, 189, 248, 0.45); }
+.compare-card.b { border-color: rgba(16, 185, 129, 0.45); }
+.compare-name { font-size: 11px; font-weight: 800; color: #CBD5E1; margin-bottom: 6px; line-height: 1.3; }
+.compare-big { font-size: 26px; font-weight: 800; color: #FFF; }
+.compare-sub { font-size: 10px; color: var(--text-sub); margin-top: 4px; line-height: 1.5; }
+.combined-box {
+background: linear-gradient(135deg, rgba(99, 102, 241, 0.18), rgba(16, 185, 129, 0.18));
+border: 1px solid rgba(99, 102, 241, 0.35);
+border-radius: 14px;
+padding: 12px;
+text-align: center;
+}
+.combined-val { font-size: 22px; font-weight: 800; color: #FFF; }
+.combined-lbl { font-size: 11px; color: #C7D2FE; margin-top: 2px; }
+.engine-tag { display: inline-block; font-size: 9px; font-weight: 800; padding: 2px 6px; border-radius: 6px; background: rgba(99, 102, 241, 0.18); color: #A5B4FC; margin-right: 4px; }
+.engine-tag.azure { background: rgba(14, 165, 233, 0.18); color: #7DD3FC; }
+.engine-tag.dual { background: rgba(168, 85, 247, 0.2); color: #D8B4FE; }
+
+/* 엔진 설정 모달 */
+.modal-overlay {
+position: fixed;
+top: 0;
+left: 0;
+right: 0;
+bottom: 0;
+background: rgba(2, 6, 23, 0.72);
+z-index: 100;
+display: none;
+align-items: flex-end;
+justify-content: center;
+}
+.modal-overlay.open { display: flex; }
+.modal-sheet {
+width: 100%;
+max-width: 520px;
+max-height: 88vh;
+background: var(--surface);
+border-radius: 22px 22px 0 0;
+border: 1px solid rgba(255,255,255,0.12);
+display: flex;
+flex-direction: column;
+overflow: hidden;
+}
+.modal-head {
+display: flex;
+justify-content: space-between;
+align-items: center;
+padding: 14px 18px;
+border-bottom: 1px solid rgba(255,255,255,0.08);
+font-size: 15px;
+font-weight: 800;
+color: #FFF;
+flex: 0 0 auto;
+}
+.modal-close { background: none; border: none; color: var(--text-sub); font-size: 18px; cursor: pointer; padding: 4px 8px; }
+.modal-body {
+padding: 14px 18px 22px;
+overflow-y: auto;
+display: flex;
+flex-direction: column;
+gap: 10px;
+-webkit-overflow-scrolling: touch;
+}
+.field-lbl { font-size: 11px; font-weight: 700; color: #CBD5E1; margin-top: 4px; }
+.field-row { display: flex; gap: 8px; align-items: center; }
+.field-row select { flex: 1 1 auto; max-width: none; }
+.chk-row { display: flex; align-items: flex-start; gap: 8px; font-size: 12px; color: #E2E8F0; line-height: 1.45; }
+.chk-row input { width: 16px; height: 16px; margin-top: 1px; flex: 0 0 auto; }
+.guide-box {
+background: rgba(15, 23, 42, 0.6);
+border-left: 3px solid var(--primary);
+border-radius: 10px;
+padding: 10px 12px;
+font-size: 11px;
+line-height: 1.65;
+color: #C7D2FE;
+}
+.guide-box strong { color: #FFF; }
+.test-result { font-size: 11px; line-height: 1.5; color: #94A3B8; min-height: 16px; word-break: break-word; }
+.test-result.ok { color: #34D399; }
+.test-result.err { color: #F87171; }
+.modal-actions { display: flex; gap: 8px; margin-top: 4px; }
+.btn-wide {
+flex: 1 1 auto;
+padding: 11px 12px;
+border-radius: 12px;
+font-size: 13px;
+font-weight: 800;
+cursor: pointer;
+border: 1px solid rgba(255,255,255,0.15);
+background: var(--surface-light);
+color: #E2E8F0;
+}
+.btn-wide.primary { background: var(--primary); border-color: var(--primary-dark); color: #FFF; }
+.btn-wide:active { transform: scale(0.98); }
+
 /* 하단 탭바 */
 .bottom-nav {
 height: 62px;
@@ -538,6 +710,11 @@ GA SPEAK <span class="brand-badge">PRO</span>
 
 <!-- 실시간 녹음 인터페이스 -->
 <div class="record-section">
+<div class="engine-bar">
+<div class="engine-chips" id="engineChips"></div>
+<button class="engine-gear" id="engineSettingsBtn" type="button" aria-label="엔진 설정">⚙️</button>
+</div>
+<div class="engine-notice" id="engineNotice"></div>
 <div class="waveform-box" id="waveform">
 <div class="wave-bar"></div><div class="wave-bar"></div>
 <div class="wave-bar"></div><div class="wave-bar"></div>
@@ -613,6 +790,62 @@ GA SPEAK <span class="brand-badge">PRO</span>
 <button class="nav-item" data-tab="situations" type="button"><span class="nav-icon">💬</span>상황별</button>
 <button class="nav-item" data-tab="report" type="button"><span class="nav-icon">📊</span>리포트</button>
 </nav>
+
+<!-- 엔진 설정 모달 -->
+<div class="modal-overlay" id="engineModal">
+<div class="modal-sheet">
+<div class="modal-head">
+<div>⚙️ 엔진 설정</div>
+<button class="modal-close" id="engineModalClose" type="button" aria-label="닫기">✕</button>
+</div>
+<div class="modal-body">
+<div class="field-lbl">현재 음성 인식 엔진 모드</div>
+<div id="engineModeDesc" style="font-size: 11px; color: #94A3B8; line-height: 1.5;"></div>
+
+<div class="field-lbl">Azure Speech 구독 키 (Ocp-Apim-Subscription-Key)</div>
+<input id="inpAzureKey" class="sel-input" type="password" placeholder="Azure 포털에서 복사한 키 (비워 두면 브라우저 기본만 사용)" autocomplete="off" spellcheck="false">
+
+<div class="field-lbl">Azure 리전 (Region)</div>
+<input id="inpAzureRegion" class="sel-input" type="text" placeholder="koreacentral" autocomplete="off" spellcheck="false">
+
+<div class="field-lbl">프록시 URL (선택 — 여러 사람에게 공개 배포할 때 권장)</div>
+<input id="inpProxyUrl" class="sel-input" type="text" placeholder="https://내-worker.workers.dev (비워 두면 Azure로 직접 전송)" autocomplete="off" spellcheck="false">
+
+<label class="chk-row"><input type="checkbox" id="chkProsody"><span>억양(Prosody) 점수도 함께 받기<br><span style="font-size: 10px; color: #FBBF24;">F0 무료 등급에서는 제한/과금될 수 있어 기본은 꺼져 있습니다.</span></span></label>
+
+<div class="field-lbl">원어민 TTS 음성 엔진</div>
+<div class="field-row">
+<select id="selTtsMode" class="sit-select">
+<option value="browser">브라우저 기본 TTS (무료)</option>
+<option value="azure">Azure Neural TTS</option>
+</select>
+<select id="selTtsVoice" class="sit-select">
+<option value="en-US-JennyNeural">Jenny (여성·친근)</option>
+<option value="en-US-GuyNeural">Guy (남성·또렷)</option>
+<option value="en-US-AriaNeural">Aria (여성·뉴스)</option>
+<option value="en-US-DavisNeural">Davis (남성·차분)</option>
+<option value="en-US-AnaNeural">Ana (아동·밝음)</option>
+</select>
+</div>
+
+<div class="guide-box">
+<strong>🔑 Azure 무료(F0) 키 받는 법 (3줄)</strong><br>
+1. portal.azure.com 로그인 → "Azure AI services" 또는 "Speech service" 리소스 만들기<br>
+2. 가격 책정 계층을 <strong>Free F0</strong>(월 무료 사용량 제공)로 선택, 리전은 <strong>koreacentral</strong> 등으로 지정<br>
+3. 리소스의 "Keys and Endpoint"에서 <strong>키 1</strong>과 <strong>위치(Region)</strong>를 복사해 위에 붙여넣기<br>
+<span style="color: #94A3B8;">※ 키는 이 기기의 브라우저(localStorage)에만 저장되며 GitHub·서버 코드로 전송되지 않습니다. 여러 명에게 배포할 때는 키 대신 프록시 URL을 쓰세요 (worker/ 폴더 샘플 참고).</span>
+</div>
+
+<div class="test-result" id="engineTestResult"></div>
+
+<div class="modal-actions">
+<button class="btn-wide" id="btnAzureTest" type="button">🔌 Azure 연결 확인</button>
+<button class="btn-wide primary" id="btnEngineSave" type="button">💾 저장</button>
+</div>
+<button class="btn-wide" id="btnEngineReset" type="button" style="background: rgba(239, 68, 68, 0.12); border-color: rgba(239, 68, 68, 0.4); color: #F87171;">저장된 Azure 키·설정 지우기</button>
+</div>
+</div>
+</div>
 
 </div>
 
@@ -755,16 +988,27 @@ requestAnimationFrame(drawAvatar);
 }
 drawAvatar();
 
-// --- 4. Web Speech API (TTS) 원어민 발음 들려주기 ---
+// --- 4. TTS (브라우저 기본 Web Speech API / Azure Neural TTS 선택) 원어민 발음 들려주기 ---
 function playNativeAudio(rate){
 var cur = byId[state.currentId];
 if (!cur) return;
+var r = rate || 1.0;
+if (engineCfg.ttsMode === 'azure' && (hasAzureKey() || hasAzureProxy())) {
+playAzureTts(cur.en, r).then(function(ok){
+if (!ok) playBrowserTts(cur.en, r);
+});
+return;
+}
+playBrowserTts(cur.en, r);
+}
+
+function playBrowserTts(text, rate){
 if (!('speechSynthesis' in window)) {
 alert('이 브라우저는 음성 합성을 지원하지 않습니다.');
 return;
 }
 window.speechSynthesis.cancel();
-var utterance = new SpeechSynthesisUtterance(cur.en);
+var utterance = new SpeechSynthesisUtterance(text);
 utterance.lang = 'en-US'; // 미국 표준 발음(GA) 지정
 utterance.rate = rate || 1.0;
 try {
@@ -784,6 +1028,57 @@ utterance.onstart = function(){ isSpeaking = true; };
 utterance.onend = function(){ isSpeaking = false; };
 utterance.onerror = function(){ isSpeaking = false; };
 window.speechSynthesis.speak(utterance);
+}
+
+function azureTtsSsml(text, voice, rate){
+var pct = (rate && rate < 1) ? (Math.round((rate - 1) * 100) + '%') : '+0%';
+var esc = String(text).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+return '<speak version="1.0" xml:lang="en-US"><voice name="' + voice + '"><prosody rate="' + pct + '">' + esc + '</prosody></voice></speak>';
+}
+
+// Azure Neural TTS: 성공하면 true, 실패하면 false를 돌려줘 호출부가 브라우저 기본 TTS로 안전하게 폴백한다.
+function playAzureTts(text, rate){
+if (typeof fetch !== 'function') return Promise.resolve(false);
+var url = azureTtsUrl();
+var headers, body;
+if (hasAzureProxy()) {
+headers = { 'Content-Type': 'application/json' };
+body = JSON.stringify({ text: String(text), voice: engineCfg.ttsVoice, rate: rate || 1.0, language: 'en-US' });
+} else {
+if (!hasAzureKey()) return Promise.resolve(false);
+headers = {
+'Ocp-Apim-Subscription-Key': engineCfg.azureKey,
+'Content-Type': 'application/ssml+xml',
+'X-Microsoft-OutputFormat': 'audio-24khz-48kbitrate-mono-mp3'
+};
+body = azureTtsSsml(text, engineCfg.ttsVoice, rate);
+}
+return fetch(url, { method: 'POST', headers: headers, body: body }).then(function(res){
+if (!res || !res.ok) return false;
+if (typeof res.blob !== 'function') return false;
+return res.blob().then(function(blob){
+if (typeof window.URL === 'undefined' || typeof window.URL.createObjectURL !== 'function' || typeof window.Audio !== 'function') return false;
+var objUrl = window.URL.createObjectURL(blob);
+var audio = new window.Audio(objUrl);
+isSpeaking = true;
+var cleanup = function(){
+isSpeaking = false;
+try { window.URL.revokeObjectURL(objUrl); } catch (e) {}
+};
+audio.onended = cleanup;
+audio.onerror = cleanup;
+try {
+var p = audio.play();
+if (p && typeof p.catch === 'function') {
+p.catch(function(){ cleanup(); playBrowserTts(text, rate); });
+}
+} catch (e) {
+cleanup();
+return false;
+}
+return true;
+});
+}, function(){ return false; });
 }
 
 // --- 5. 음성 인식(SpeechRecognition) 우선 + Web Audio API 파형 폴백 ---
@@ -966,6 +1261,18 @@ recHasSpeech = false;
 recFinishing = false;
 resetLiveTranscript();
 
+// 멀티 엔진: azure / dual 모드는 getUserMedia 1회 녹음(16kHz WAV)만 사용한다.
+// (안드로이드 크롬에서 SpeechRecognition과 getUserMedia를 함께 열면 마이크가 충돌하므로 동시에 쓰지 않는다)
+if (engineCfg.mode === 'azure' || engineCfg.mode === 'dual') {
+if (!hasAzureConfig()) {
+showAzureMissingNotice(engineCfg.mode);
+updateEngineUi();
+return;
+}
+startPcmRecording(recordBtn, statusText, engineCfg.mode);
+return;
+}
+
 if (SpeechRecognitionCtor) {
 // SpeechRecognition이 있으면 getUserMedia를 함께 열지 않고 즉시 recognition.start()만 실행한다
 startSpeechRecognition(recordBtn, statusText);
@@ -1113,6 +1420,100 @@ alert('마이크 실행 오류: ' + (err.message || err.name));
 }
 }
 
+// --- 5a. PCM 녹음 (Azure AI Speech / 듀얼 모드): getUserMedia 1회 → 16kHz 16-bit mono WAV ---
+var PCM_SILENCE_RMS = 0.012;       // 이 값 이하를 무음으로 본다
+var PCM_AUTO_STOP_SILENCE_MS = 1600; // 말이 끝나고 이만큼 조용하면 자동 종료
+var PCM_MAX_MS = 15000;            // 최대 녹음 길이
+var PCM_TARGET_RATE = 16000;
+var PCM_MIN_MS = 400;              // 너무 짧으면 Azure에 보내지 않고 안내만
+var pcmRec = null;
+
+async function startPcmRecording(recordBtn, statusText, mode){
+if (isRecording || fallbackStarting) return;
+if (!window.isSecureContext || !navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+alert('로컬 파일(file://, content://)에서는 브라우저 보안상 마이크가 차단됩니다.\nhttps:// 주소나 http://localhost에서 열어 주세요.');
+return;
+}
+fallbackStarting = true;
+try {
+mediaStream = await navigator.mediaDevices.getUserMedia({ audio: true });
+audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+if (audioCtx.state === 'suspended') {
+await audioCtx.resume();
+}
+microphone = audioCtx.createMediaStreamSource(mediaStream);
+var proc = audioCtx.createScriptProcessor(4096, 1, 1);
+javascriptNode = proc;
+var silentGain = null;
+if (typeof audioCtx.createGain === 'function') {
+// 스피커로 마이크 소리가 되돌아가지 않게 gain 0으로 연결한다
+silentGain = audioCtx.createGain();
+silentGain.gain.value = 0;
+microphone.connect(proc);
+proc.connect(silentGain);
+silentGain.connect(audioCtx.destination);
+} else {
+microphone.connect(proc);
+proc.connect(audioCtx.destination);
+}
+var srcRate = audioCtx.sampleRate || 44100;
+pcmRec = { chunks: [], sampleRate: srcRate, speechSeen: false, silenceMs: 0, totalMs: 0, mode: mode };
+var waveBars = document.querySelectorAll('#waveform .wave-bar');
+proc.onaudioprocess = function(ev){
+if (!isRecording || !pcmRec) return;
+var inBuf = ev && ev.inputBuffer;
+if (!inBuf) return;
+var chs = inBuf.numberOfChannels || 1;
+var n = inBuf.length;
+var mono = new Float32Array(n);
+for (var c = 0; c < chs; c++) {
+var d = inBuf.getChannelData(c);
+for (var i = 0; i < n; i++) mono[i] += d[i] / chs;
+}
+pcmRec.chunks.push(mono);
+var sum = 0;
+for (var k = 0; k < n; k++) sum += mono[k] * mono[k];
+var rms = Math.sqrt(sum / Math.max(1, n));
+var chunkMs = 1000 * n / srcRate;
+pcmRec.totalMs += chunkMs;
+if (rms > PCM_SILENCE_RMS) { pcmRec.speechSeen = true; pcmRec.silenceMs = 0; }
+else if (pcmRec.speechSeen) { pcmRec.silenceMs += chunkMs; }
+var level = Math.min(1, rms * 8);
+for (var b = 0; b < waveBars.length; b++) {
+waveBars[b].style.height = Math.round(8 + level * 30) + 'px';
+waveBars[b].style.background = '#10B981';
+}
+if (isRecording && pcmRec && pcmRec.speechSeen && pcmRec.silenceMs >= PCM_AUTO_STOP_SILENCE_MS) {
+stopRecording();
+} else if (isRecording && pcmRec && pcmRec.totalMs >= PCM_MAX_MS) {
+stopRecording();
+}
+};
+isRecording = true;
+fallbackStarting = false;
+recordBtn.classList.add('recording');
+recordBtn.innerText = '⏹️';
+statusText.innerText = (mode === 'dual' ? '듀얼 비교 녹음 중...' : 'Azure AI 녹음 중...') + ' (말이 끝나면 자동 분석 · 버튼으로 직접 종료)';
+var liveEl = document.getElementById('liveTranscript');
+if (liveEl) { liveEl.textContent = '들린 말: ' + (mode === 'dual' ? '듀얼 비교' : 'Azure AI') + '가 듣고 있어요...'; liveEl.style.display = 'block'; }
+document.getElementById('reportSheet').style.display = 'none';
+} catch (err) {
+fallbackStarting = false;
+pcmRec = null;
+console.error(err);
+cleanupAudio();
+if (err.name === 'NotAllowedError' || err.name === 'PermissionDeniedError') {
+alert('마이크 권한이 거부되었습니다.\n브라우저 주소창 왼쪽 아이콘(사이트 설정)에서 마이크를 허용해 주세요.');
+} else if (err.name === 'NotFoundError' || err.name === 'DevicesNotFoundError') {
+alert('사용 가능한 마이크 장치를 찾을 수 없습니다.');
+} else if (err.name === 'NotReadableError' || err.name === 'TrackStartError') {
+alert('다른 앱이 마이크를 사용 중입니다. 종료 후 다시 시도해 주세요.');
+} else {
+alert('마이크 실행 오류: ' + (err.message || err.name));
+}
+}
+}
+
 async function stopRecording(){
 var recordBtn = document.getElementById('recordBtn');
 var statusText = document.getElementById('recordStatus');
@@ -1120,11 +1521,18 @@ var statusText = document.getElementById('recordStatus');
 isRecording = false;
 recFinishing = true;
 stopWaveAnimation();
+var pcm = pcmRec;
+pcmRec = null;
 cleanupAudio();
 
 recordBtn.classList.remove('recording');
 recordBtn.innerText = '🎙️';
 setWaveIdle();
+
+if (pcm) {
+await finishPcmRecording(pcm, statusText);
+return;
+}
 
 var cur = byId[state.currentId];
 var heard = '';
@@ -1280,13 +1688,8 @@ return;
 
 var result = compareSentence(sentence.en, heard);
 
-// 저장: 완료 문장(최고점), 총 연습 횟수, 최근 이력 20건
-store.attempts = (store.attempts || 0) + 1;
-store.history.unshift({ id: sentence.id, score: result.total, acc: result.acc, flu: result.flu, pro: result.pro, ts: Date.now() });
-if (store.history.length > 20) store.history = store.history.slice(0, 20);
-if (!store.best[sentence.id] || store.best[sentence.id] < result.total) store.best[sentence.id] = result.total;
-saveStore();
-updateHeaderStat();
+// 저장: 완료 문장(최고점), 총 연습 횟수, 최근 이력 20건 (어떤 엔진으로 평가했는지 engine 필드 기록)
+saveAttempt(sentence, result.total, result.acc, result.flu, result.pro, 'browser');
 
 status.textContent = '분석 완료';
 status.style.color = '#10B981';
@@ -1324,6 +1727,604 @@ body.innerHTML =
 
 sheet.style.display = 'flex';
 try { sheet.scrollIntoView({ behavior: 'smooth', block: 'nearest' }); } catch (e) {}
+}
+
+// --- 6b. 멀티 엔진: Azure AI Speech 발음 평가 + 듀얼 비교 + 엔진 설정 ---
+// 키·리전·프록시 URL 등 설정은 오직 이 기기 브라우저 localStorage에만 저장한다.
+// (공개 코드에는 어떤 실제 키도 넣지 않는다)
+var ENGINE_CFG_KEY = 'gaspeak_engine_cfg_v1';
+var ENGINE_MODES = ['browser', 'azure', 'dual'];
+var ENGINE_LABELS = { browser: '브라우저 기본', azure: 'Azure AI', dual: '듀얼 비교' };
+var ENGINE_SHORT = { browser: '기본', azure: 'Azure', dual: '듀얼' };
+var ENGINE_DESCS = {
+'browser': '브라우저 내장 SpeechRecognition(무료·무설정). 지금까지 쓰던 방식 그대로이며 안드로이드 크롬 마이크 충돌 방지 로직이 적용됩니다.',
+'azure': 'Azure AI Speech Pronunciation Assessment — 16kHz WAV 녹음을 보내 정확도·유창성·완성도·발음 점수와 단어·음소(IPA)별 점수를 받습니다.',
+'dual': '한 번의 녹음(16kHz WAV)을 엔진 A(Azure AI Speech)와 엔진 B(단어 정렬 비교)로 동시에 평가해 나란히 비교합니다.'
+};
+var AZURE_DEFAULT_REGION = 'koreacentral';
+var AZURE_TTS_VOICES = ['en-US-JennyNeural', 'en-US-GuyNeural', 'en-US-AriaNeural', 'en-US-DavisNeural', 'en-US-AnaNeural'];
+
+function defaultEngineCfg(){
+return { mode: 'browser', azureKey: '', azureRegion: AZURE_DEFAULT_REGION, proxyUrl: '', enableProsody: false, ttsMode: 'browser', ttsVoice: 'en-US-JennyNeural' };
+}
+function loadEngineCfg(){
+var cfg = defaultEngineCfg();
+try {
+var raw = localStorage.getItem(ENGINE_CFG_KEY);
+if (raw) {
+var p = JSON.parse(raw);
+if (p && typeof p === 'object') {
+if (ENGINE_MODES.indexOf(p.mode) >= 0) cfg.mode = p.mode;
+if (typeof p.azureKey === 'string') cfg.azureKey = p.azureKey.trim();
+if (typeof p.azureRegion === 'string' && p.azureRegion.trim()) cfg.azureRegion = p.azureRegion.trim().toLowerCase();
+if (typeof p.proxyUrl === 'string') cfg.proxyUrl = p.proxyUrl.trim();
+cfg.enableProsody = !!p.enableProsody;
+if (p.ttsMode === 'azure' || p.ttsMode === 'browser') cfg.ttsMode = p.ttsMode;
+if (typeof p.ttsVoice === 'string' && p.ttsVoice) cfg.ttsVoice = p.ttsVoice;
+}
+}
+} catch (e) {}
+return cfg;
+}
+var engineCfg = loadEngineCfg();
+function saveEngineCfg(){
+try { localStorage.setItem(ENGINE_CFG_KEY, JSON.stringify(engineCfg)); } catch (e) {}
+}
+function hasAzureKey(){ return !!(engineCfg.azureKey && engineCfg.azureKey.length >= 8); }
+function hasAzureProxy(){ return !!(engineCfg.proxyUrl && /^https?:\/\//i.test(engineCfg.proxyUrl)); }
+function hasAzureConfig(){ return hasAzureKey() || hasAzureProxy(); }
+
+function proxyBase(){
+return String(engineCfg.proxyUrl || '').trim().replace(/\/+$/, '').replace(/\/(assess|tts)$/i, '');
+}
+function azureAssessUrl(){
+if (hasAzureProxy()) return proxyBase() + '/assess';
+return 'https://' + engineCfg.azureRegion + '.stt.speech.microsoft.com/speech/recognition/conversation/cognitiveservices/v1?language=en-US&format=detailed';
+}
+function azureTtsUrl(){
+if (hasAzureProxy()) return proxyBase() + '/tts';
+return 'https://' + engineCfg.azureRegion + '.tts.speech.microsoft.com/cognitiveservices/v1';
+}
+
+// --- Base64 / UTF-8 (외부 라이브러리 없이 동작하도록 직접 구현) ---
+function utf8Bytes(str){
+var s = String(str);
+var out = [];
+for (var i = 0; i < s.length; i++) {
+var c = s.charCodeAt(i);
+if (c < 0x80) out.push(c);
+else if (c < 0x800) { out.push(0xC0 | (c >> 6), 0x80 | (c & 63)); }
+else { out.push(0xE0 | (c >> 12), 0x80 | ((c >> 6) & 63), 0x80 | (c & 63)); }
+}
+return out;
+}
+var B64_CHARS = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/';
+function base64FromBytes(bytes){
+var out = '';
+var i = 0;
+var len = bytes.length;
+for (; i + 2 < len; i += 3) {
+var n = (bytes[i] << 16) | (bytes[i + 1] << 8) | bytes[i + 2];
+out += B64_CHARS.charAt((n >> 18) & 63) + B64_CHARS.charAt((n >> 12) & 63) + B64_CHARS.charAt((n >> 6) & 63) + B64_CHARS.charAt(n & 63);
+}
+var rem = len - i;
+if (rem === 1) {
+var n1 = bytes[i] << 16;
+out += B64_CHARS.charAt((n1 >> 18) & 63) + B64_CHARS.charAt((n1 >> 12) & 63) + '==';
+} else if (rem === 2) {
+var n2 = (bytes[i] << 16) | (bytes[i + 1] << 8);
+out += B64_CHARS.charAt((n2 >> 18) & 63) + B64_CHARS.charAt((n2 >> 12) & 63) + B64_CHARS.charAt((n2 >> 6) & 63) + '=';
+}
+return out;
+}
+function base64FromString(str){ return base64FromBytes(utf8Bytes(str)); }
+
+// --- 16kHz / 16-bit / mono PCM WAV 인코더 ---
+function resampleLinear(samples, srcRate, dstRate){
+if (srcRate === dstRate) return samples;
+var ratio = srcRate / dstRate;
+var outLen = Math.max(1, Math.round(samples.length / ratio));
+var out = new Float32Array(outLen);
+for (var i = 0; i < outLen; i++) {
+var pos = i * ratio;
+var i0 = Math.floor(pos);
+var i1 = Math.min(samples.length - 1, i0 + 1);
+var frac = pos - i0;
+var s0 = samples[i0] || 0;
+var s1 = samples[i1] || 0;
+out[i] = s0 + (s1 - s0) * frac;
+}
+return out;
+}
+function encodeWav16kMono(samples16k){
+var len = samples16k.length;
+var buf = new Uint8Array(44 + len * 2);
+function wstr(o, s){ for (var i = 0; i < s.length; i++) buf[o + i] = s.charCodeAt(i); }
+function w32(o, v){ buf[o] = v & 255; buf[o + 1] = (v >> 8) & 255; buf[o + 2] = (v >> 16) & 255; buf[o + 3] = (v >> 24) & 255; }
+function w16(o, v){ buf[o] = v & 255; buf[o + 1] = (v >> 8) & 255; }
+wstr(0, 'RIFF'); w32(4, 36 + len * 2); wstr(8, 'WAVE');
+wstr(12, 'fmt '); w32(16, 16); w16(20, 1); w16(22, 1);
+w32(24, 16000); w32(28, 32000); w16(32, 2); w16(34, 16);
+wstr(36, 'data'); w32(40, len * 2);
+for (var i = 0; i < len; i++) {
+var s = Math.max(-1, Math.min(1, samples16k[i]));
+var v = s < 0 ? Math.round(s * 32768) : Math.round(s * 32767);
+if (v < -32768) v = -32768;
+if (v > 32767) v = 32767;
+buf[44 + i * 2] = v & 255;
+buf[44 + i * 2 + 1] = (v >> 8) & 255;
+}
+return buf;
+}
+
+// --- Azure Pronunciation Assessment 요청/응답 ---
+function buildPronAssessmentHeader(referenceText, prosody){
+var obj = {
+ReferenceText: String(referenceText || ''),
+GradingSystem: 'HundredMark',
+Granularity: 'Phoneme',
+Dimension: 'Comprehensive',
+EnableMiscue: true
+};
+if (prosody) obj.EnableProsodyAssessment = true;
+return base64FromString(JSON.stringify(obj));
+}
+function azureErrorKo(status){
+switch (status) {
+case 400: return 'Azure 요청 형식 오류 (HTTP 400). 문장이나 오디오 길이를 확인해 주세요.';
+case 401: case 403: return 'Azure 키가 올바르지 않거나 권한이 없습니다 (HTTP ' + status + '). 키를 다시 확인해 주세요.';
+case 404: return 'Azure 리전 주소를 찾을 수 없습니다 (HTTP 404). 리전을 koreacentral 등으로 확인해 주세요.';
+case 429: return 'Azure 무료 한도(호출 수)를 초과했습니다 (HTTP 429). 잠시 후 다시 시도해 주세요.';
+default: return 'Azure 서버 오류 (HTTP ' + status + ')';
+}
+}
+function toNumOrNull(v){ return (typeof v === 'number' && isFinite(v)) ? Math.round(v) : null; }
+
+function parseAzureAssessment(json){
+if (!json || typeof json !== 'object') return { ok: false, code: 'bad-response', message: 'Azure 응답 형식이 올바르지 않습니다.' };
+var status = json.RecognitionStatus ? String(json.RecognitionStatus) : '';
+if (status !== 'Success') {
+var msg;
+switch (status) {
+case 'NoMatch': msg = 'Azure가 말소리를 문장으로 인식하지 못했습니다. 조용한 곳에서 또렷하게 다시 읽어 주세요.'; break;
+case 'InitialSilenceTimeout': msg = 'Azure가 음성을 감지하지 못했습니다. 마이크 가까이에서 다시 읽어 주세요.'; break;
+case 'BabbleTimeout': msg = '소음만 감지되었습니다. 조용한 곳에서 다시 시도해 주세요.'; break;
+case 'Error': msg = 'Azure 인식 중 오류가 발생했습니다. 잠시 후 다시 시도해 주세요.'; break;
+default: msg = 'Azure 인식 상태: ' + (status || '알 수 없음');
+}
+return { ok: false, code: status || 'no-status', status: status, message: msg, displayText: String(json.DisplayText || '') };
+}
+var list = json.NBest || [];
+if (!list.length) return { ok: false, code: 'no-nbest', message: 'Azure가 평가 결과(NBest)를 보내지 않았습니다.' };
+var nb = list[0] || {};
+var pa = nb.PronunciationAssessment || {};
+var words = [];
+(nb.Words || []).forEach(function(w){
+var wpa = w.PronunciationAssessment || {};
+var phonemes = [];
+(w.Phonemes || []).forEach(function(p){
+var ppa = p.PronunciationAssessment || {};
+phonemes.push({ phoneme: String(p.Phoneme || ''), score: toNumOrNull(ppa.AccuracyScore) });
+});
+words.push({ word: String(w.Word || ''), score: toNumOrNull(wpa.AccuracyScore), errorType: String(wpa.ErrorType || 'None'), phonemes: phonemes });
+});
+return {
+ok: true,
+status: 'Success',
+displayText: String(json.DisplayText || nb.Display || ''),
+lexical: String(nb.Lexical || ''),
+scores: {
+accuracy: toNumOrNull(pa.AccuracyScore),
+fluency: toNumOrNull(pa.FluencyScore),
+completeness: toNumOrNull(pa.CompletenessScore),
+pron: toNumOrNull(pa.PronScore),
+prosody: toNumOrNull(pa.ProsodyScore)
+},
+words: words
+};
+}
+
+function requestAzureAssessment(wavBytes, referenceText, opts){
+if (typeof fetch !== 'function') return Promise.resolve({ ok: false, code: 'no-fetch', message: '이 브라우저는 네트워크 요청(fetch)을 지원하지 않습니다.' });
+var prosody = !!engineCfg.enableProsody;
+var url = azureAssessUrl();
+var headers, body;
+if (hasAzureProxy()) {
+headers = { 'Content-Type': 'application/json' };
+body = JSON.stringify({
+audio: base64FromBytes(wavBytes),
+referenceText: String(referenceText || ''),
+language: 'en-US',
+format: 'detailed',
+prosody: prosody
+});
+} else {
+headers = {
+'Content-Type': 'audio/wav; codecs=audio/pcm; samplerate=16000',
+'Ocp-Apim-Subscription-Key': engineCfg.azureKey,
+'Pronunciation-Assessment': buildPronAssessmentHeader(referenceText, prosody)
+};
+body = wavBytes;
+}
+return fetch(url, { method: 'POST', headers: headers, body: body }).then(function(res){
+if (!res || !res.ok) {
+var st = res ? res.status : 0;
+return { ok: false, code: 'http-' + st, status: st, message: azureErrorKo(st) };
+}
+return res.json().then(function(json){
+return parseAzureAssessment(json);
+}, function(){
+return { ok: false, code: 'bad-json', message: 'Azure 응답을 해석하지 못했습니다.' };
+});
+}, function(){
+return { ok: false, code: 'network', message: 'Azure 서버에 연결하지 못했습니다 (네트워크 오류). 인터넷 연결을 확인해 주세요.' };
+});
+}
+
+// --- 기록 저장 (엔진 필드 포함) ---
+function saveAttempt(sentence, score, acc, flu, pro, engine, extra){
+store.attempts = (store.attempts || 0) + 1;
+var h = { id: sentence.id, score: score, acc: acc, flu: flu, pro: pro, engine: engine, ts: Date.now() };
+if (extra) {
+for (var k in extra) {
+if (Object.prototype.hasOwnProperty.call(extra, k)) h[k] = extra[k];
+}
+}
+store.history.unshift(h);
+if (store.history.length > 20) store.history = store.history.slice(0, 20);
+if (!store.best[sentence.id] || store.best[sentence.id] < score) store.best[sentence.id] = score;
+saveStore();
+updateHeaderStat();
+}
+
+// --- Azure / 듀얼 리포트 렌더링 ---
+function azureScoreStatus(score){
+if (score === null || score === undefined) return 'warn';
+if (score >= 80) return 'good';
+if (score >= 60) return 'warn';
+return 'bad';
+}
+function fmtScore(v){ return (v === null || v === undefined) ? '–' : String(v); }
+
+function azureWordsHtml(res){
+var html = '';
+(res.words || []).forEach(function(w){
+var st = azureScoreStatus(w.score);
+html += '<div class="word-badge ' + st + '">' + escapeHtml(w.word) + ' <span class="phoneme-tip">' + fmtScore(w.score) + '</span>';
+if (w.phonemes && w.phonemes.length) {
+html += '<div class="ipa-row">';
+w.phonemes.forEach(function(p){
+html += '<span class="ipa-badge ' + azureScoreStatus(p.score) + '">/' + escapeHtml(p.phoneme) + '/ ' + fmtScore(p.score) + '</span>';
+});
+html += '</div>';
+}
+html += '</div>';
+});
+if (!html) html = '<div class="muted">단어별 점수가 응답에 없습니다.</div>';
+return html;
+}
+function azureScoresHtml(scores){
+var html = '<div class="scores-grid four">' +
+'<div class="score-card"><div class="score-val">' + fmtScore(scores.accuracy) + '</div><div class="score-lbl">정확도 (Accuracy)</div></div>' +
+'<div class="score-card"><div class="score-val">' + fmtScore(scores.fluency) + '</div><div class="score-lbl">유창성 (Fluency)</div></div>' +
+'<div class="score-card"><div class="score-val">' + fmtScore(scores.completeness) + '</div><div class="score-lbl">완성도 (Completeness)</div></div>' +
+'<div class="score-card"><div class="score-val">' + fmtScore(scores.pron) + '</div><div class="score-lbl">발음 점수 (PronScore)</div></div>' +
+'</div>';
+if (scores.prosody !== null && scores.prosody !== undefined) {
+html += '<div class="scores-grid four"><div class="score-card"><div class="score-val">' + scores.prosody + '</div><div class="score-lbl">억양 (Prosody)</div></div></div>';
+}
+return html;
+}
+function azureFeedback(sentence, res){
+var worst = null;
+(res.words || []).forEach(function(w){
+if (w.score === null || w.score === undefined) return;
+if (w.errorType === 'Omission') return;
+if (!worst || w.score < worst.score) worst = w;
+});
+if (!worst || worst.score >= 80) {
+var tail = '';
+if (res.scores.prosody !== null && res.scores.prosody !== undefined && res.scores.prosody < 70) {
+tail = ' 억양(Prosody) 점수는 ' + res.scores.prosody + '점이에요. 문장 끝을 살짝 내리고 강세를 살려 읽어 보세요.';
+}
+return '💡 <strong>Azure AI 발음 코칭:</strong> 단어 발음이 아주 좋아요!' + tail + '<br>발음 포인트: ' + escapeHtml(sentence.tip);
+}
+var lowPh = null;
+(worst.phonemes || []).forEach(function(p){
+if (p.score !== null && p.score !== undefined && (!lowPh || p.score < lowPh.score)) lowPh = p;
+});
+var phTxt = lowPh ? ' (특히 /' + escapeHtml(lowPh.phoneme) + '/ ' + lowPh.score + '점)' : '';
+return '💡 <strong>Azure AI 발음 코칭:</strong> ‘' + escapeHtml(worst.word) + '’ 단어가 ' + worst.score + '점으로 가장 약해요' + phTxt + '. 다시 들은 뒤 천천히 따라 읽어 보세요.<br>발음 포인트: ' + escapeHtml(sentence.tip);
+}
+
+function renderAzureReport(sentence, res, mode){
+var sheet = document.getElementById('reportSheet');
+var body = document.getElementById('reportBody');
+var status = document.getElementById('reportStatus');
+if (!res || !res.ok) {
+var why = (res && res.message) ? res.message : 'Azure가 인식 결과를 보내지 않았습니다.';
+status.textContent = '인식 없음';
+status.style.color = '#FBBF24';
+body.innerHTML = '<div class="notice-box">☁️ Azure AI Speech 평가를 받지 못했습니다.<br><span class="notice-sub">' + escapeHtml(why) + ' 인식된 문장이 없어 채점하지 않았습니다.</span></div>';
+sheet.style.display = 'flex';
+try { sheet.scrollIntoView({ behavior: 'smooth', block: 'nearest' }); } catch (e) {}
+return;
+}
+saveAttempt(sentence, res.scores.pron, res.scores.accuracy, res.scores.fluency, res.scores.pron, 'azure', { completeness: res.scores.completeness, prosody: res.scores.prosody });
+status.textContent = '분석 완료';
+status.style.color = '#10B981';
+body.innerHTML =
+azureScoresHtml(res.scores) +
+'<div class="phoneme-analysis-box"><div class="box-title">🔍 Azure 단어·음소(IPA) 발음 평가 <span class="engine-tag azure">Azure AI Speech</span></div><div class="phoneme-words">' + azureWordsHtml(res) + '</div></div>' +
+'<div class="phoneme-analysis-box"><div class="box-title">🎧 Azure가 인식한 문장</div><div class="heard-text">' + escapeHtml(res.displayText || '(인식 문장 없음)') + '</div></div>' +
+'<div class="ai-feedback-card">' + azureFeedback(sentence, res) + '</div>';
+sheet.style.display = 'flex';
+try { sheet.scrollIntoView({ behavior: 'smooth', block: 'nearest' }); } catch (e) {}
+}
+
+function renderDualReport(sentence, res){
+var sheet = document.getElementById('reportSheet');
+var body = document.getElementById('reportBody');
+var status = document.getElementById('reportStatus');
+if (!res || !res.ok) {
+var why = (res && res.message) ? res.message : 'Azure가 인식 결과를 보내지 않았습니다.';
+status.textContent = '인식 없음';
+status.style.color = '#FBBF24';
+body.innerHTML = '<div class="notice-box">⚖️ 듀얼 비교 평가를 받지 못했습니다.<br><span class="notice-sub">엔진 A(Azure AI): ' + escapeHtml(why) + ' 두 엔진을 비교할 인식 문장이 없어 채점하지 않았습니다.</span></div>';
+sheet.style.display = 'flex';
+try { sheet.scrollIntoView({ behavior: 'smooth', block: 'nearest' }); } catch (e) {}
+return;
+}
+var fieldTranscript = res.displayText || '';
+var textRes = compareSentence(sentence.en, fieldTranscript);
+var azPron = res.scores.pron === null ? 0 : res.scores.pron;
+var azAcc = res.scores.accuracy === null ? 0 : res.scores.accuracy;
+var azFlu = res.scores.fluency === null ? 0 : res.scores.fluency;
+var combined = Math.round((azPron + textRes.total) / 2);
+saveAttempt(sentence, combined, Math.round((azAcc + textRes.acc) / 2), Math.round((azFlu + textRes.flu) / 2), combined, 'dual', { azure: azPron, text: textRes.total });
+status.textContent = '분석 완료';
+status.style.color = '#10B981';
+var badgesHtml = '';
+textRes.ops.forEach(function(op){
+var tipTxt;
+if (op.status === 'good') tipTxt = Math.round(op.sim * 100) + '%';
+else if (op.status === 'warn') tipTxt = Math.round(op.sim * 100) + '%';
+else tipTxt = op.sw ? '→ ' + escapeHtml(op.sw) : '누락';
+badgesHtml += '<div class="word-badge ' + op.status + '">' + escapeHtml(op.tw) + ' <span class="phoneme-tip">' + tipTxt + '</span></div>';
+});
+body.innerHTML =
+'<div class="compare-grid">' +
+'<div class="compare-card a"><div class="compare-name">☁️ 엔진 A · Azure AI</div><div class="compare-big">' + azPron + '점</div><div class="compare-sub">정확도 ' + fmtScore(res.scores.accuracy) + ' · 유창성 ' + fmtScore(res.scores.fluency) + ' · 완성도 ' + fmtScore(res.scores.completeness) + '</div></div>' +
+'<div class="compare-card b"><div class="compare-name">🔤 엔진 B · 단어 정렬 비교</div><div class="compare-big">' + textRes.total + '점</div><div class="compare-sub">정확도 ' + textRes.acc + ' · 유창성 ' + textRes.flu + ' · 발음 매칭 ' + textRes.pro + '</div></div>' +
+'</div>' +
+'<div class="combined-box"><div class="combined-val">' + combined + '점</div><div class="combined-lbl">두 엔진 종합 평균 = (Azure ' + azPron + ' + 단어비교 ' + textRes.total + ') ÷ 2</div></div>' +
+'<div class="phoneme-analysis-box"><div class="box-title">☁️ 엔진 A · Azure 단어·음소(IPA) 발음 평가</div><div class="phoneme-words">' + azureWordsHtml(res) + '</div></div>' +
+'<div class="phoneme-analysis-box"><div class="box-title">🔤 엔진 B · 단어별 일치도 (정답 문장 기준)</div><div class="phoneme-words">' + badgesHtml + '</div></div>' +
+'<div class="phoneme-analysis-box"><div class="box-title">🎧 인식된 문장 (Azure)</div><div class="heard-text">' + escapeHtml(fieldTranscript || '(인식 문장 없음)') + '</div></div>' +
+'<div class="ai-feedback-card">' + azureFeedback(sentence, res) + '</div>';
+sheet.style.display = 'flex';
+try { sheet.scrollIntoView({ behavior: 'smooth', block: 'nearest' }); } catch (e) {}
+}
+
+// Azure 키/프록시가 없을 때: 가짜 점수 없이 안내만 (기록 저장 안 함)
+function showAzureMissingNotice(mode){
+var sheet = document.getElementById('reportSheet');
+var body = document.getElementById('reportBody');
+var status = document.getElementById('reportStatus');
+var label = mode === 'dual' ? '듀얼 비교 모드' : 'Azure AI Speech 모드';
+status.textContent = '설정 필요';
+status.style.color = '#FBBF24';
+body.innerHTML = '<div class="notice-box">☁️ ' + label + '를 쓰려면 Azure Speech 키(또는 프록시 URL)가 필요합니다.<br><span class="notice-sub">설정 없이 채점하면 가짜 점수가 되므로 채점하지 않습니다. ⚙️ 엔진 설정에서 무료(F0) 키를 넣거나, 브라우저 기본 엔진으로 바꿔 주세요.</span>' +
+'<div class="engine-notice-btns"><button class="btn-mini primary" id="openEngineSettingsInline" type="button">⚙️ 엔진 설정 열기</button><button class="btn-mini" id="switchBrowserInline" type="button">🌐 브라우저 기본으로 전환</button></div></div>';
+var b1 = document.getElementById('openEngineSettingsInline');
+if (b1 && b1.addEventListener) b1.addEventListener('click', function(){ openEngineModal(); });
+var b2 = document.getElementById('switchBrowserInline');
+if (b2 && b2.addEventListener) b2.addEventListener('click', function(){ selectEngineMode('browser', true); resetReportUI(); });
+sheet.style.display = 'flex';
+try { sheet.scrollIntoView({ behavior: 'smooth', block: 'nearest' }); } catch (e) {}
+}
+
+function renderAzureNoSpeech(sentence, mode, message){
+var sheet = document.getElementById('reportSheet');
+var body = document.getElementById('reportBody');
+var status = document.getElementById('reportStatus');
+status.textContent = '인식 없음';
+status.style.color = '#FBBF24';
+body.innerHTML = '<div class="notice-box">🎙️ 음성 인식을 지원하지 않거나 인식된 문장이 없습니다.<br><span class="notice-sub">' + escapeHtml(message || '') + '</span></div>';
+sheet.style.display = 'flex';
+try { sheet.scrollIntoView({ behavior: 'smooth', block: 'nearest' }); } catch (e) {}
+}
+
+// PCM 녹음 종료 → WAV 인코딩 → Azure 요청 → 리포트
+async function finishPcmRecording(pcm, statusText){
+var cur = byId[state.currentId];
+if (!cur) return;
+var mode = pcm.mode;
+var totalLen = 0;
+pcm.chunks.forEach(function(c){ totalLen += c.length; });
+if (!totalLen || pcm.totalMs < PCM_MIN_MS) {
+statusText.innerText = '음성이 감지되지 않았습니다';
+renderAzureNoSpeech(cur, mode, '녹음이 너무 짧거나 음성이 감지되지 않았습니다. 버튼을 누르고 문장을 끝까지 읽어 보세요.');
+return;
+}
+var all = new Float32Array(totalLen);
+var off = 0;
+pcm.chunks.forEach(function(c){ all.set(c, off); off += c.length; });
+var samples16k = resampleLinear(all, pcm.sampleRate, PCM_TARGET_RATE);
+var wav = encodeWav16kMono(samples16k);
+statusText.innerText = mode === 'dual' ? 'Azure AI · 단어 비교 분석 중...' : 'Azure AI 분석 중...';
+var res = await requestAzureAssessment(wav, cur.en, { mode: mode });
+if (res && res.ok) {
+statusText.innerText = '평가 분석 완료!';
+var liveEl = document.getElementById('liveTranscript');
+if (liveEl) { liveEl.textContent = '들린 말: ' + (res.displayText || '(인식 문장 없음)'); liveEl.style.display = 'block'; }
+if (mode === 'dual') renderDualReport(cur, res);
+else renderAzureReport(cur, res, mode);
+} else {
+statusText.innerText = 'Azure 인식 결과 없음';
+if (mode === 'dual') renderDualReport(cur, res);
+else renderAzureReport(cur, res, mode);
+}
+}
+
+// --- 엔진 선택 칩 & 안내 ---
+function buildEngineChips(){
+var box = document.getElementById('engineChips');
+if (!box) return;
+box.innerHTML = '';
+[{ id: 'browser', label: '🌐 브라우저 기본' }, { id: 'azure', label: '☁️ Azure AI' }, { id: 'dual', label: '⚖️ 듀얼 비교' }].forEach(function(m){
+var b = document.createElement('button');
+b.type = 'button';
+b.className = 'engine-chip';
+b.textContent = m.label;
+b.setAttribute('data-engine', m.id);
+b.addEventListener('click', function(){
+if (isRecording) return;
+selectEngineMode(m.id);
+});
+box.appendChild(b);
+});
+updateEngineUi();
+}
+
+function updateEngineUi(){
+var chips = document.querySelectorAll('#engineChips .engine-chip');
+for (var i = 0; i < chips.length; i++) {
+chips[i].classList.toggle('active', chips[i].getAttribute('data-engine') === engineCfg.mode);
+}
+var desc = document.getElementById('engineModeDesc');
+if (desc) desc.textContent = ENGINE_DESCS[engineCfg.mode] || '';
+var notice = document.getElementById('engineNotice');
+if (!notice) return;
+if (engineCfg.mode !== 'browser' && !hasAzureConfig()) {
+notice.innerHTML = '⚠️ ' + (engineCfg.mode === 'dual' ? '듀얼 비교' : 'Azure AI') + ' 모드는 Azure 키(또는 프록시 URL)가 있어야 동작합니다. 키 없이 녹음하면 점수를 만들지 않고 안내만 표시합니다.' +
+'<div class="engine-notice-btns"><button class="btn-mini primary" id="engineNoticeOpen" type="button">⚙️ 엔진 설정 열기</button><button class="btn-mini" id="engineNoticeBrowser" type="button">🌐 브라우저 기본으로 전환</button></div>';
+notice.style.display = 'block';
+var o = document.getElementById('engineNoticeOpen');
+if (o && o.addEventListener) o.addEventListener('click', function(){ openEngineModal(); });
+var b = document.getElementById('engineNoticeBrowser');
+if (b && b.addEventListener) b.addEventListener('click', function(){ selectEngineMode('browser', true); resetReportUI(); });
+} else {
+notice.innerHTML = '';
+notice.style.display = 'none';
+}
+}
+
+function selectEngineMode(mode, silent){
+if (ENGINE_MODES.indexOf(mode) < 0) return;
+engineCfg.mode = mode;
+saveEngineCfg();
+updateEngineUi();
+if (!silent) resetReportUI();
+if (mode !== 'browser' && !hasAzureConfig()) {
+openEngineModal();
+}
+}
+
+// --- 엔진 설정 모달 ---
+function fillEngineModal(){
+var keyEl = document.getElementById('inpAzureKey');
+var regEl = document.getElementById('inpAzureRegion');
+var prxEl = document.getElementById('inpProxyUrl');
+var proEl = document.getElementById('chkProsody');
+var ttsEl = document.getElementById('selTtsMode');
+var voiceEl = document.getElementById('selTtsVoice');
+if (keyEl) keyEl.value = engineCfg.azureKey || '';
+if (regEl) regEl.value = engineCfg.azureRegion || AZURE_DEFAULT_REGION;
+if (prxEl) prxEl.value = engineCfg.proxyUrl || '';
+if (proEl) proEl.checked = !!engineCfg.enableProsody;
+if (ttsEl) ttsEl.value = engineCfg.ttsMode === 'azure' ? 'azure' : 'browser';
+if (voiceEl) voiceEl.value = engineCfg.ttsVoice || 'en-US-JennyNeural';
+}
+function readEngineModal(){
+var keyEl = document.getElementById('inpAzureKey');
+var regEl = document.getElementById('inpAzureRegion');
+var prxEl = document.getElementById('inpProxyUrl');
+var proEl = document.getElementById('chkProsody');
+var ttsEl = document.getElementById('selTtsMode');
+var voiceEl = document.getElementById('selTtsVoice');
+engineCfg.azureKey = (keyEl && keyEl.value) ? String(keyEl.value).trim() : '';
+engineCfg.azureRegion = (regEl && regEl.value && String(regEl.value).trim()) ? String(regEl.value).trim().toLowerCase() : AZURE_DEFAULT_REGION;
+engineCfg.proxyUrl = (prxEl && prxEl.value) ? String(prxEl.value).trim() : '';
+engineCfg.enableProsody = !!(proEl && proEl.checked);
+engineCfg.ttsMode = (ttsEl && ttsEl.value === 'azure') ? 'azure' : 'browser';
+engineCfg.ttsVoice = (voiceEl && voiceEl.value) ? String(voiceEl.value) : 'en-US-JennyNeural';
+}
+function setTestResult(text, cls){
+var tr = document.getElementById('engineTestResult');
+if (!tr) return;
+tr.textContent = text;
+tr.className = 'test-result' + (cls ? ' ' + cls : '');
+}
+function openEngineModal(){
+fillEngineModal();
+var tr = document.getElementById('engineTestResult');
+if (tr) {
+if (hasAzureConfig()) { setTestResult('저장된 설정이 있습니다. “Azure 연결 확인”으로 키를 시험해 볼 수 있어요.', ''); }
+else { setTestResult('아직 Azure 키/프록시가 없습니다. 아래 3줄 안내대로 무료(F0) 키를 넣어 보세요.', ''); }
+}
+var modal = document.getElementById('engineModal');
+if (modal) {
+modal.classList.add('open');
+modal.style.display = 'flex';
+}
+}
+function closeEngineModal(){
+var modal = document.getElementById('engineModal');
+if (modal) {
+modal.classList.remove('open');
+modal.style.display = 'none';
+}
+// 저장하지 않고 닫은 입력은 버린다 (연결 확인만 하다 닫은 키가 메모리에 남지 않게)
+engineCfg = loadEngineCfg();
+updateEngineUi();
+}
+function saveEngineSettingsFromModal(){
+readEngineModal();
+saveEngineCfg();
+updateEngineUi();
+var tr = document.getElementById('engineTestResult');
+if (tr) {
+if (hasAzureConfig()) {
+setTestResult('저장되었습니다. 현재 모드: ' + ENGINE_LABELS[engineCfg.mode] + ' — 이제 녹음 버튼을 눌러 보세요.', 'ok');
+} else {
+setTestResult('저장되었습니다. (Azure 키·프록시가 비어 있어 브라우저 기본만 동작합니다)', '');
+}
+}
+closeEngineModal();
+}
+function makeSilenceWav(ms){
+var n = Math.round(16000 * ms / 1000);
+var s = new Float32Array(n);
+return encodeWav16kMono(s);
+}
+function testAzureConnection(){
+readEngineModal();
+if (!hasAzureConfig()) {
+setTestResult('Azure 키(또는 프록시 URL)를 먼저 입력해 주세요. 무료(F0) 키는 위 3줄 안내대로 발급받을 수 있습니다.', '');
+return Promise.resolve(false);
+}
+setTestResult('Azure에 연결하는 중...', '');
+var wav = makeSilenceWav(600);
+return requestAzureAssessment(wav, 'hello', {}).then(function(res){
+if (res && (res.ok || res.code === 'NoMatch' || res.code === 'InitialSilenceTimeout')) {
+setTestResult('✅ 연결 성공! Azure Speech 서버가 키를 받아 응답했습니다 (응답 상태: ' + (res.ok ? 'Success' : res.code) + '). 이제 저장을 눌러 주세요.', 'ok');
+return true;
+}
+setTestResult('❌ 연결 실패: ' + ((res && res.message) ? res.message : '알 수 없는 오류'), 'err');
+return false;
+}, function(err){
+setTestResult('❌ 연결 실패: ' + (err && err.message ? err.message : err), 'err');
+return false;
+});
+}
+function resetEngineSettings(){
+engineCfg = defaultEngineCfg();
+try { localStorage.removeItem(ENGINE_CFG_KEY); } catch (e) {}
+fillEngineModal();
+updateEngineUi();
+setTestResult('저장된 Azure 키·설정을 지웠습니다. 이제 브라우저 기본 모드로 동작합니다.', '');
+resetReportUI();
 }
 
 function resetReportUI(){
@@ -1613,9 +2614,11 @@ var d = new Date(h.ts);
 var timeStr = pad2(d.getMonth() + 1) + '/' + pad2(d.getDate()) + ' ' + pad2(d.getHours()) + ':' + pad2(d.getMinutes());
 var div = document.createElement('div');
 div.className = 'hist-item';
+var eng = h.engine || 'browser';
+var engTag = '<span class="engine-tag ' + eng + '">' + (ENGINE_SHORT[eng] || escapeHtml(eng)) + '</span>';
 div.innerHTML =
 '<div class="hist-top"><span class="hist-en">' + escapeHtml(s.en) + '</span><span class="hist-score">' + h.score + '점</span></div>' +
-'<div class="hist-meta">' + timeStr + ' · 정확도 ' + h.acc + ' · 유창성 ' + h.flu + ' · 발음 ' + h.pro + ' · ' + catInfo(s.cat).name + '</div>';
+'<div class="hist-meta">' + engTag + timeStr + ' · 정확도 ' + h.acc + ' · 유창성 ' + h.flu + ' · 발음 ' + h.pro + ' · ' + catInfo(s.cat).name + '</div>';
 hbox.appendChild(div);
 });
 }
@@ -1659,6 +2662,19 @@ document.getElementById('btnNext').addEventListener('click', function(){ stepSen
 document.getElementById('btnRandom').addEventListener('click', randomSentence);
 document.getElementById('btnFav').addEventListener('click', toggleFav);
 document.getElementById('recordBtn').addEventListener('click', toggleRecording);
+
+document.getElementById('engineSettingsBtn').addEventListener('click', function(){
+if (isRecording) return;
+openEngineModal();
+});
+document.getElementById('engineModalClose').addEventListener('click', closeEngineModal);
+document.getElementById('btnEngineSave').addEventListener('click', saveEngineSettingsFromModal);
+document.getElementById('btnAzureTest').addEventListener('click', function(){ testAzureConnection(); });
+document.getElementById('btnEngineReset').addEventListener('click', resetEngineSettings);
+var engineModalEl = document.getElementById('engineModal');
+engineModalEl.addEventListener('click', function(e){
+if (e && e.target === engineModalEl) closeEngineModal();
+});
 
 document.getElementById('btnTip').addEventListener('click', function(){
 tipOpen = !tipOpen;
@@ -1708,6 +2724,7 @@ updateHeaderStat();
 buildCategoryBar();
 buildDiffChips();
 buildSituationFilters();
+buildEngineChips();
 bindEvents();
 ensureCurrentSentence();
 renderHome();
