@@ -1,0 +1,580 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<title>GA SPEAK AI - 미국 표준 발음 스피킹</title>
+<style>
+:root {
+--primary: #6366F1;
+--primary-dark: #4F46E5;
+--primary-light: #EEF2FF;
+--accent: #10B981;
+--warning: #F59E0B;
+--danger: #EF4444;
+--bg-main: #0F172A;
+--surface: #1E293B;
+--surface-light: #334155;
+--text-main: #F8FAFC;
+--text-sub: #94A3B8;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; user-select: none; -webkit-tap-highlight-color: transparent; }
+
+html, body {
+width: 100%;
+height: 100%;
+overflow: hidden;
+background-color: var(--bg-main);
+color: var(--text-main);
+font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+}
+
+/* 스마트폰 전체 화면 모바일 컨테이너 */
+.app-viewport {
+width: 100vw;
+height: 100vh;
+display: flex;
+flex-direction: column;
+justify-content: space-between;
+position: relative;
+padding-top: env(safe-area-inset-top);
+padding-bottom: env(safe-area-inset-bottom);
+}
+
+/* 헤더 영역 */
+.app-header {
+padding: 16px 20px;
+display: flex;
+justify-content: space-between;
+align-items: center;
+background: rgba(30, 41, 59, 0.8);
+backdrop-filter: blur(12px);
+border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+z-index: 10;
+}
+.brand-logo { font-size: 18px; font-weight: 800; letter-spacing: 0.5px; color: #FFF; display: flex; align-items: center; gap: 8px; }
+.brand-badge { background: linear-gradient(135deg, #6366F1, #8B5CF6); font-size: 10px; padding: 2px 8px; border-radius: 12px; font-weight: 700; }
+.streak-tag { background: rgba(245, 158, 11, 0.15); color: #FBBF24; font-size: 12px; padding: 6px 12px; border-radius: 20px; font-weight: 700; border: 1px solid rgba(245, 158, 11, 0.3); }
+
+/* 카테고리 칩 슬라이더 */
+.category-bar {
+display: flex;
+gap: 10px;
+padding: 14px 20px 6px;
+overflow-x: auto;
+scrollbar-width: none;
+}
+.category-bar::-webkit-scrollbar { display: none; }
+.chip {
+flex: 0 0 auto;
+background: var(--surface);
+border: 1px solid rgba(255,255,255,0.1);
+color: var(--text-sub);
+padding: 8px 16px;
+border-radius: 20px;
+font-size: 13px;
+font-weight: 600;
+transition: all 0.2s;
+}
+.chip.active { background: var(--primary); color: #FFF; border-color: var(--primary-dark); box-shadow: 0 4px 12px rgba(99, 102, 241, 0.3); }
+
+/* 메인 스크롤 가능 컨텐츠 */
+.content-body {
+flex: 1;
+overflow-y: auto;
+padding: 12px 20px;
+display: flex;
+flex-direction: column;
+gap: 16px;
+}
+
+/* 3D/Canvas AI 캐릭터 카드 */
+.avatar-card {
+background: linear-gradient(180deg, #1E293B 0%, #0F172A 100%);
+border-radius: 24px;
+border: 1px solid rgba(255, 255, 255, 0.1);
+padding: 16px;
+display: flex;
+flex-direction: column;
+align-items: center;
+position: relative;
+box-shadow: 0 12px 32px rgba(0,0,0,0.4);
+}
+.avatar-canvas-wrapper {
+width: 140px;
+height: 140px;
+border-radius: 50%;
+background: radial-gradient(circle, #334155 0%, #1E293B 100%);
+border: 3px solid var(--primary);
+display: flex;
+justify-content: center;
+align-items: center;
+overflow: hidden;
+margin-bottom: 12px;
+box-shadow: 0 0 20px rgba(99, 102, 241, 0.3);
+}
+
+/* 구어체 연습 문장 카드 */
+.sentence-card {
+background: var(--surface);
+border-radius: 20px;
+padding: 20px;
+border: 1px solid rgba(255,255,255,0.08);
+text-align: center;
+}
+.tag-location {
+display: inline-block;
+background: rgba(99, 102, 241, 0.15);
+color: #A5B4FC;
+font-size: 11px;
+font-weight: 700;
+padding: 4px 12px;
+border-radius: 8px;
+margin-bottom: 10px;
+}
+.en-sentence { font-size: 19px; font-weight: 700; color: #FFF; line-height: 1.4; margin-bottom: 8px; word-break: keep-all; }
+.kr-sentence { font-size: 13px; color: var(--text-sub); margin-bottom: 16px; }
+
+/* 원어민 음성 재생 컨트롤 */
+.native-audio-ctrl { display: flex; justify-content: center; gap: 10px; }
+.btn-audio {
+background: var(--surface-light);
+border: none;
+color: #E2E8F0;
+padding: 8px 16px;
+border-radius: 12px;
+font-size: 12px;
+font-weight: 600;
+display: flex;
+align-items: center;
+gap: 6px;
+cursor: pointer;
+}
+.btn-audio:active { transform: scale(0.96); }
+
+/* 녹음 & 컨트롤 인터페이스 */
+.record-section {
+display: flex;
+flex-direction: column;
+align-items: center;
+gap: 10px;
+margin-top: 4px;
+}
+.waveform-box {
+width: 100%;
+height: 36px;
+display: flex;
+justify-content: center;
+align-items: center;
+gap: 4px;
+}
+.wave-bar { width: 4px; height: 8px; background: var(--surface-light); border-radius: 4px; transition: height 0.1s ease; }
+
+.record-btn {
+width: 76px;
+height: 76px;
+border-radius: 50%;
+background: linear-gradient(135deg, #EF4444 0%, #DC2626 100%);
+border: 4px solid rgba(239, 68, 68, 0.3);
+color: white;
+font-size: 28px;
+display: flex;
+justify-content: center;
+align-items: center;
+box-shadow: 0 8px 24px rgba(239, 68, 68, 0.4);
+cursor: pointer;
+transition: all 0.2s;
+}
+.record-btn.recording {
+animation: pulse 1.5s infinite;
+background: linear-gradient(135deg, #10B981 0%, #059669 100%);
+border-color: rgba(16, 185, 129, 0.3);
+box-shadow: 0 8px 24px rgba(16, 185, 129, 0.4);
+}
+@keyframes pulse {
+0% { transform: scale(1); }
+50% { transform: scale(1.08); }
+100% { transform: scale(1); }
+}
+
+/* 실시간 세부 평가지 바텀시트 (Detail Report) */
+.report-sheet {
+background: var(--surface);
+border-radius: 24px 24px 0 0;
+border-top: 1px solid rgba(255, 255, 255, 0.15);
+padding: 20px;
+display: none;
+flex-direction: column;
+gap: 16px;
+animation: slideUp 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+}
+@keyframes slideUp {
+from { transform: translateY(100%); }
+to { transform: translateY(0); }
+}
+
+.report-header { display: flex; justify-content: space-between; align-items: center; }
+.report-title { font-size: 16px; font-weight: 800; color: #FFF; display: flex; align-items: center; gap: 6px; }
+
+/* 점수 요약 그리드 */
+.scores-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+.score-card {
+background: rgba(15, 23, 42, 0.6);
+padding: 12px;
+border-radius: 14px;
+text-align: center;
+border: 1px solid rgba(255, 255, 255, 0.05);
+}
+.score-val { font-size: 20px; font-weight: 800; color: var(--accent); }
+.score-lbl { font-size: 11px; color: var(--text-sub); margin-top: 2px; }
+
+/* 음소 분석 하이라이트 박스 */
+.phoneme-analysis-box {
+background: rgba(15, 23, 42, 0.6);
+border-radius: 14px;
+padding: 14px;
+border: 1px solid rgba(255, 255, 255, 0.05);
+}
+.phoneme-words { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
+.word-badge {
+padding: 6px 10px;
+border-radius: 8px;
+font-size: 13px;
+font-weight: 700;
+display: flex;
+flex-direction: column;
+align-items: center;
+}
+.word-badge.good { background: rgba(16, 185, 129, 0.15); color: #34D399; border: 1px solid rgba(16, 185, 129, 0.3); }
+.word-badge.warn { background: rgba(245, 158, 11, 0.15); color: #FBBF24; border: 1px solid rgba(245, 158, 11, 0.3); }
+.word-badge.bad { background: rgba(239, 68, 68, 0.15); color: #F87171; border: 1px solid rgba(239, 68, 68, 0.3); }
+.phoneme-tip { font-size: 10px; opacity: 0.8; font-weight: 500; margin-top: 2px; }
+
+/* AI 피드백 팁 카드 */
+.ai-feedback-card {
+background: linear-gradient(135deg, rgba(99, 102, 241, 0.1) 0%, rgba(139, 92, 246, 0.1) 100%);
+border: 1px solid rgba(99, 102, 241, 0.3);
+padding: 12px 14px;
+border-radius: 12px;
+font-size: 12px;
+color: #C7D2FE;
+line-height: 1.5;
+}
+
+/* 하단 탭바 */
+.bottom-nav {
+height: 64px;
+background: var(--surface);
+border-top: 1px solid rgba(255, 255, 255, 0.08);
+display: flex;
+justify-content: space-around;
+align-items: center;
+}
+.nav-item {
+display: flex;
+flex-direction: column;
+align-items: center;
+gap: 4px;
+color: var(--text-sub);
+text-decoration: none;
+font-size: 10px;
+font-weight: 600;
+}
+.nav-item.active { color: var(--primary); }
+.nav-icon { font-size: 18px; }
+</style>
+</head>
+<body>
+
+<div class="app-viewport">
+
+<!-- 상단 헤더 -->
+<header class="app-header">
+<div class="brand-logo">
+GA SPEAK <span class="brand-badge">PRO</span>
+</div>
+<div class="streak-tag">🔥 5일 연속 달성</div>
+</header>
+
+<!-- 카테고리 칩 스크롤 -->
+<div class="category-bar">
+<button class="chip active">☕ 카페/식당</button>
+<button class="chip">✈️ 공항/입국</button>
+<button class="chip">🏨 호텔/숙박</button>
+<button class="chip">🛍️ 쇼핑/마트</button>
+<button class="chip">🚕 택시/교통</button>
+</div>
+
+<!-- 메인 가동 영역 -->
+<main class="content-body">
+
+<!-- AI 가상 아바타 영역 -->
+<div class="avatar-card">
+<div class="avatar-canvas-wrapper">
+<canvas id="avatarCanvas" width="140" height="140"></canvas>
+</div>
+<div style="font-size: 13px; font-weight: 700; color: #E2E8F0;">Sarah (GA 표준 발음 튜터)</div>
+<div style="font-size: 11px; color: var(--text-sub); margin-top: 2px;">미국 서부 표준 억양 지도</div>
+</div>
+
+<!-- 발음 연습 대상 문장 카드 -->
+<div class="sentence-card">
+<span class="tag-location">카페 주문하기</span>
+<div class="en-sentence" id="targetSentence">"Can I get a tall iced Americano to go, please?"</div>
+<div class="kr-sentence">아이스 아메리카노 톨 사이즈 포장으로 부탁해요.</div>
+
+<div class="native-audio-ctrl">
+<button class="btn-audio" onclick="playNativeAudio(1.0)">🔊 원어민 (1.0x)</button>
+<button class="btn-audio" onclick="playNativeAudio(0.75)">🐢 천천히 (0.75x)</button>
+</div>
+</div>
+
+<!-- 실시간 녹음 인터페이스 -->
+<div class="record-section">
+<div class="waveform-box" id="waveform">
+<div class="wave-bar"></div><div class="wave-bar"></div>
+<div class="wave-bar"></div><div class="wave-bar"></div>
+<div class="wave-bar"></div><div class="wave-bar"></div>
+<div class="wave-bar"></div><div class="wave-bar"></div>
+</div>
+
+<button class="record-btn" id="recordBtn" onclick="toggleRecording()">🎙️</button>
+<div style="font-size: 12px; color: var(--text-sub);" id="recordStatus">버튼을 누르고 문장을 따라 읽으세요</div>
+</div>
+
+<!-- 정밀 평가 리포트 시트 -->
+<div class="report-sheet" id="reportSheet">
+<div class="report-header">
+<div class="report-title">📊 실시간 GA 발음 정밀 평가지</div>
+<span style="font-size: 11px; color: var(--accent); font-weight: 700;">분석 완료</span>
+</div>
+
+<!-- 점수 요약 -->
+<div class="scores-grid">
+<div class="score-card">
+<div class="score-val" id="scoreAcc">92</div>
+<div class="score-lbl">정확도 (Accuracy)</div>
+</div>
+<div class="score-card">
+<div class="score-val" id="scoreFlu">88</div>
+<div class="score-lbl">유창성 (Fluency)</div>
+</div>
+<div class="score-card">
+<div class="score-val" id="scorePro">85</div>
+<div class="score-lbl">억양 (Prosody)</div>
+</div>
+</div>
+
+<!-- 단어 및 음소 단위 피드백 -->
+<div class="phoneme-analysis-box">
+<div style="font-size: 12px; font-weight: 700; color: #CBD5E1;">🔍 단어/음소 세부 피드백</div>
+<div class="phoneme-words">
+<div class="word-badge good">Can <span class="phoneme-tip">98점</span></div>
+<div class="word-badge good">I <span class="phoneme-tip">95점</span></div>
+<div class="word-badge good">get a <span class="phoneme-tip">Flap-T (91)</span></div>
+<div class="word-badge warn">iced <span class="phoneme-tip">모음길이(72)</span></div>
+<div class="word-badge bad">Americano <span class="phoneme-tip">r/l 오차(58)</span></div>
+</div>
+</div>
+
+<!-- AI 피드백 메시지 -->
+<div class="ai-feedback-card">
+💡 <strong>AI 발음 코칭:</strong> 'Americano' 발음 시 <strong>/r/</strong> 음소에서 혀끝이 입천장에 닿지 않도록 뒤로 당겨주세요. 'get a'의 연음 흐름은 아주 자연스럽습니다!
+</div>
+</div>
+
+</main>
+
+<!-- 하단 네비게이션 탭바 -->
+<nav class="bottom-nav">
+<a href="#" class="nav-item active"><span class="nav-icon">🏠</span>홈</a>
+<a href="#" class="nav-item"><span class="nav-icon">📍</span>장소별</a>
+<a href="#" class="nav-item"><span class="nav-icon">💬</span>상황별</a>
+<a href="#" class="nav-item"><span class="nav-icon">📊</span>리포트</a>
+</nav>
+
+</div>
+
+<script>
+// --- 1. Canvas 기반 가상 아바타 립싱크 시각화 ---
+const canvas = document.getElementById('avatarCanvas');
+const ctx = canvas.getContext('2d');
+let isSpeaking = false;
+let mouthOpening = 0;
+
+function drawAvatar() {
+ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+// 얼굴 스킨
+ctx.beginPath();
+ctx.arc(70, 70, 50, 0, Math.PI * 2);
+ctx.fillStyle = '#FCE7F3';
+ctx.fill();
+
+// 헤어 스타일 (미국인 캐릭터 표현)
+ctx.beginPath();
+ctx.arc(70, 60, 52, Math.PI * 0.8, Math.PI * 2.2);
+ctx.fillStyle = '#F59E0B';
+ctx.fill();
+
+// 눈
+ctx.beginPath();
+ctx.arc(52, 62, 5, 0, Math.PI * 2);
+ctx.arc(88, 62, 5, 0, Math.PI * 2);
+ctx.fillStyle = '#1E293B';
+ctx.fill();
+
+// 입 (립싱크 애니메이션 연동)
+ctx.beginPath();
+if (isSpeaking) {
+mouthOpening = Math.sin(Date.now() * 0.015) * 12 + 10;
+ctx.ellipse(70, 88, 14, Math.max(3, mouthOpening), 0, 0, Math.PI * 2);
+ctx.fillStyle = '#E11D48';
+} else {
+ctx.arc(70, 85, 10, 0.1 * Math.PI, 0.9 * Math.PI);
+ctx.lineWidth = 3;
+ctx.strokeStyle = '#E11D48';
+ctx.stroke();
+}
+if (isSpeaking) ctx.fill();
+
+requestAnimationFrame(drawAvatar);
+}
+drawAvatar();
+
+// --- 2. Web Speech API (TTS) 원어민 발음 들려주기 ---
+function playNativeAudio(rate = 1.0) {
+if ('speechSynthesis' in window) {
+window.speechSynthesis.cancel();
+const text = document.getElementById('targetSentence').innerText;
+const utterance = new SpeechSynthesisUtterance(text);
+utterance.lang = 'en-US'; // 미국 표준 발음(GA) 지정
+utterance.rate = rate;
+
+utterance.onstart = () => { isSpeaking = true; };
+utterance.onend = () => { isSpeaking = false; };
+utterance.onerror = () => { isSpeaking = false; };
+
+window.speechSynthesis.speak(utterance);
+} else {
+alert('이 브라우저는 음성 합성을 지원하지 않습니다.');
+}
+}
+
+// --- 3. Web Audio API 마이크 실시간 녹음 & 파형 애니메이션 ---
+let isRecording = false;
+let mediaStream = null;
+let audioCtx, analyser, microphone, javascriptNode;
+
+async function toggleRecording() {
+const recordBtn = document.getElementById('recordBtn');
+const statusText = document.getElementById('recordStatus');
+const reportSheet = document.getElementById('reportSheet');
+
+if (!isRecording) {
+if (!window.isSecureContext || !navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+alert('로컬 파일(file://, content://)에서는 브라우저 보안상 마이크가 차단됩니다.\nhttps:// 주소나 http://localhost에서 열어 주세요.');
+return;
+}
+
+try {
+mediaStream = await navigator.mediaDevices.getUserMedia({ audio: true });
+audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+if (audioCtx.state === 'suspended') {
+await audioCtx.resume();
+}
+analyser = audioCtx.createAnalyser();
+microphone = audioCtx.createMediaStreamSource(mediaStream);
+javascriptNode = audioCtx.createScriptProcessor(2048, 1, 1);
+
+analyser.smoothingTimeConstant = 0.8;
+analyser.fftSize = 64;
+
+microphone.connect(analyser);
+analyser.connect(javascriptNode);
+javascriptNode.connect(audioCtx.destination);
+
+const waveBars = document.querySelectorAll('.wave-bar');
+javascriptNode.onaudioprocess = () => {
+if (!isRecording) return;
+const array = new Uint8Array(analyser.frequencyBinCount);
+analyser.getByteFrequencyData(array);
+
+waveBars.forEach((bar, index) => {
+const val = array[index] || 0;
+bar.style.height = Math.max(6, val / 4) + 'px';
+bar.style.background = '#10B981';
+});
+};
+
+isRecording = true;
+recordBtn.classList.add('recording');
+recordBtn.innerText = '⏹️';
+statusText.innerText = '말하는 중... (완료 시 버튼 클릭)';
+reportSheet.style.display = 'none';
+
+} catch (err) {
+console.error(err);
+if (err.name === 'NotAllowedError' || err.name === 'PermissionDeniedError') {
+alert('마이크 권한이 거부되었습니다.\n브라우저 주소창 왼쪽 아이콘(사이트 설정)에서 마이크를 허용해 주세요.');
+} else if (err.name === 'NotFoundError' || err.name === 'DevicesNotFoundError') {
+alert('사용 가능한 마이크 장치를 찾을 수 없습니다.');
+} else if (err.name === 'NotReadableError' || err.name === 'TrackStartError') {
+alert('다른 앱이 마이크를 사용 중입니다. 종료 후 다시 시도해 주세요.');
+} else {
+alert('마이크 실행 오류: ' + (err.message || err.name));
+}
+}
+} else {
+// 녹음 중지 및 평가 결과 생성
+isRecording = false;
+if (javascriptNode) {
+javascriptNode.onaudioprocess = null;
+javascriptNode.disconnect();
+javascriptNode = null;
+}
+if (microphone) {
+microphone.disconnect();
+microphone = null;
+}
+if (analyser) {
+analyser.disconnect();
+analyser = null;
+}
+if (mediaStream) {
+mediaStream.getTracks().forEach(track => track.stop());
+mediaStream = null;
+}
+if (audioCtx) {
+audioCtx.close();
+audioCtx = null;
+}
+
+recordBtn.classList.remove('recording');
+recordBtn.innerText = '🎙️';
+statusText.innerText = '평가 분석 완료!';
+
+const waveBars = document.querySelectorAll('.wave-bar');
+waveBars.forEach(bar => { bar.style.height = '8px'; bar.style.background = '#334155'; });
+
+// 실시간 GA 발음 정밀 평가 리포트 출력
+renderAssessmentReport();
+}
+}
+
+// --- 4. 정밀 평가 결과 생성 및 시각화 ---
+function renderAssessmentReport() {
+const reportSheet = document.getElementById('reportSheet');
+
+// 시뮬레이션된 정밀 분석 점수 반영 (실제 서버 연동 시 API 응답값 대입)
+document.getElementById('scoreAcc').innerText = Math.floor(Math.random() * 15) + 82;
+document.getElementById('scoreFlu').innerText = Math.floor(Math.random() * 15) + 80;
+document.getElementById('scorePro').innerText = Math.floor(Math.random() * 15) + 83;
+
+reportSheet.style.display = 'flex';
+reportSheet.scrollIntoView({ behavior: 'smooth' });
+}
+</script>
+</body>
+</html>
