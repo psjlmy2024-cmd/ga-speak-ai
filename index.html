@@ -547,6 +547,7 @@ GA SPEAK <span class="brand-badge">PRO</span>
 
 <button class="record-btn" id="recordBtn" type="button">🎙️</button>
 <div style="font-size: 12px; color: var(--text-sub); text-align: center;" id="recordStatus">버튼을 누르고 문장을 따라 읽으세요</div>
+<div id="liveTranscript" style="display: none; font-size: 13px; color: #10B981; font-weight: 700; text-align: center; margin-top: 6px; word-break: break-word;"></div>
 </div>
 
 <!-- 정밀 평가 리포트 시트 -->
@@ -785,10 +786,15 @@ utterance.onerror = function(){ isSpeaking = false; };
 window.speechSynthesis.speak(utterance);
 }
 
-// --- 5. Web Audio API 마이크 실시간 녹음 & 파형 애니메이션 ---
+// --- 5. 음성 인식(SpeechRecognition) 우선 + Web Audio API 파형 폴백 ---
+// 안드로이드 크롬은 SpeechRecognition과 getUserMedia가 마이크를 동시에 잡으면
+// 음성 인식이 무음/실패한다. 그래서 SpeechRecognition이 있는 브라우저에서는
+// getUserMedia를 열지 않고, 클릭 제스처 안에서 즉시 recognition.start()만 실행한다.
+// getUserMedia + AudioContext 파형은 SpeechRecognition이 없는 브라우저의 폴백으로만 쓴다.
 var isRecording = false;
 var mediaStream = null;
 var audioCtx = null, analyser = null, microphone = null, javascriptNode = null;
+var fallbackStarting = false;
 
 var SpeechRecognitionCtor = window.SpeechRecognition || window.webkitSpeechRecognition || null;
 var recognition = null;
@@ -796,9 +802,40 @@ var recActive = false;
 var recFinalText = '';
 var recInterimText = '';
 var recError = null;
+var recHasSpeech = false;
+var recFinishing = false;
+
+// SpeechRecognition 사용 중 파형 애니메이션 상태
+var waveAnimId = null;
+var waveTimerId = null;
+var wavePhase = 0;
+var waveLevel = 0.25;
 
 function sleep(ms){
 return new Promise(function(res){ setTimeout(res, ms); });
+}
+
+function speechErrorKo(code){
+switch (String(code || '')) {
+case 'not-allowed':
+return '마이크 권한이 거부되었습니다. 주소창 왼쪽 아이콘(사이트 설정)에서 마이크를 허용해 주세요.';
+case 'audio-capture':
+return '마이크 장치를 찾을 수 없거나 다른 앱이 마이크를 사용 중입니다.';
+case 'no-speech':
+return '음성이 감지되지 않았습니다. 조용한 곳에서 또렷하게 다시 읽어 주세요.';
+case 'network':
+return '음성 인식 서버와 통신하지 못했습니다. 인터넷 연결을 확인해 주세요.';
+case 'aborted':
+return '음성 인식이 중단되었습니다. 다시 시도해 주세요.';
+case 'service-not-allowed':
+return '이 브라우저에서 음성 인식 서비스가 허용되지 않았습니다.';
+case 'language-not-supported':
+return '영어(en-US) 음성 인식을 지원하지 않습니다.';
+case 'start-failed':
+return '음성 인식을 시작하지 못했습니다. 다시 시도해 주세요.';
+default:
+return '음성 인식에 실패했습니다. 다시 시도해 주세요.';
+}
 }
 
 function cleanupAudio(){
@@ -833,15 +870,197 @@ waveBars[i].style.background = '#334155';
 }
 }
 
-async function startRecording(){
+function drawWave(phase, level){
+var waveBars = document.querySelectorAll('#waveform .wave-bar');
+var span = 10 + 30 * level;
+for (var i = 0; i < waveBars.length; i++) {
+var h = 8 + Math.abs(Math.sin(phase + i * 0.72)) * span;
+waveBars[i].style.height = Math.round(h) + 'px';
+waveBars[i].style.background = '#10B981';
+}
+}
+
+function stopWaveAnimation(){
+if (waveAnimId !== null && typeof window.cancelAnimationFrame === 'function') {
+try { window.cancelAnimationFrame(waveAnimId); } catch (e) {}
+}
+if (waveTimerId !== null && typeof clearInterval === 'function') {
+try { clearInterval(waveTimerId); } catch (e) {}
+}
+waveAnimId = null;
+waveTimerId = null;
+}
+
+function startWaveAnimation(){
+stopWaveAnimation();
+wavePhase = 0;
+waveLevel = 0.25;
+if (typeof window.requestAnimationFrame === 'function') {
+var tick = function(){
+if (!isRecording) return;
+wavePhase += 0.26;
+waveLevel = Math.max(0.25, waveLevel * 0.9);
+drawWave(wavePhase, waveLevel);
+waveAnimId = window.requestAnimationFrame(tick);
+};
+waveAnimId = window.requestAnimationFrame(tick);
+} else if (typeof setInterval === 'function') {
+waveTimerId = setInterval(function(){
+if (!isRecording) { stopWaveAnimation(); return; }
+wavePhase += 0.26;
+waveLevel = Math.max(0.25, waveLevel * 0.9);
+drawWave(wavePhase, waveLevel);
+}, 60);
+}
+}
+
+// onsoundstart / onspeechstart / onresult 때 파형 진폭을 크게 반응시킨다
+function setWaveReactive(){
+waveLevel = 1;
+}
+
+function updateLiveTranscript(){
+var el = document.getElementById('liveTranscript');
+if (!el) return;
+var txt = (recFinalText + ' ' + recInterimText).replace(/\s+/g, ' ').trim();
+if (txt) el.textContent = '들린 말: ' + txt;
+else if (recHasSpeech) el.textContent = '들린 말: 듣고 있어요...';
+else el.textContent = '들린 말: ...';
+el.style.display = 'block';
+}
+
+function resetLiveTranscript(){
+var el = document.getElementById('liveTranscript');
+if (!el) return;
+el.textContent = '';
+el.style.display = 'none';
+}
+
+function resetRecognition(){
+if (recognition) {
+try {
+recognition.onresult = null;
+recognition.onerror = null;
+recognition.onend = null;
+recognition.onstart = null;
+recognition.onaudiostart = null;
+recognition.onsoundstart = null;
+recognition.onspeechstart = null;
+recognition.onspeechend = null;
+recognition.abort();
+} catch (e) {}
+}
+recognition = null;
+recActive = false;
+}
+
+// recordBtn 클릭 제스처 안에서 동기적으로 호출된다 (앞에 await 없음)
+function startRecording(){
 var recordBtn = document.getElementById('recordBtn');
 var statusText = document.getElementById('recordStatus');
 
+recFinalText = '';
+recInterimText = '';
+recError = null;
+recHasSpeech = false;
+recFinishing = false;
+resetLiveTranscript();
+
+if (SpeechRecognitionCtor) {
+// SpeechRecognition이 있으면 getUserMedia를 함께 열지 않고 즉시 recognition.start()만 실행한다
+startSpeechRecognition(recordBtn, statusText);
+} else {
+// SpeechRecognition 미지원 브라우저만: getUserMedia + AudioContext 파형 폴백
+startFallbackRecording(recordBtn, statusText);
+}
+}
+
+function startSpeechRecognition(recordBtn, statusText){
+resetRecognition();
+var r;
+try {
+r = new SpeechRecognitionCtor();
+} catch (e) {
+recError = 'start-failed';
+statusText.innerText = '음성 인식 오류: start-failed (' + speechErrorKo('start-failed') + ')';
+alert('음성 인식 시작 오류(start-failed): ' + (e && e.message ? e.message : e));
+return;
+}
+r.lang = 'en-US';
+r.continuous = false; // 안드로이드 크롬에서 continuous=true는 중복/정지 버그가 잦아 한 문장 단위로 받는다
+r.interimResults = true;
+r.maxAlternatives = 1;
+
+r.onstart = function(){ recActive = true; };
+r.onaudiostart = function(){ recActive = true; };
+r.onsoundstart = function(){ recActive = true; recHasSpeech = true; setWaveReactive(); updateLiveTranscript(); };
+r.onspeechstart = function(){ recHasSpeech = true; setWaveReactive(); updateLiveTranscript(); };
+r.onspeechend = function(){};
+r.onresult = function(ev){
+recHasSpeech = true;
+setWaveReactive();
+var fin = '', inter = '';
+var results = (ev && ev.results) ? ev.results : [];
+// ev.results 전체를 매번 처음부터 합쳐(final + interim) 단어 중복을 막는다
+for (var i = 0; i < results.length; i++) {
+var res = results[i];
+if (!res || !res[0]) continue;
+var t = res[0].transcript || '';
+if (res.isFinal) fin += t + ' ';
+else inter += t + ' ';
+}
+recFinalText = fin.replace(/\s+/g, ' ').trim();
+recInterimText = inter.replace(/\s+/g, ' ').trim();
+updateLiveTranscript();
+};
+r.onerror = function(ev){
+recError = (ev && ev.error) ? String(ev.error) : 'error';
+var st = document.getElementById('recordStatus');
+if (st) st.innerText = '음성 인식 오류: ' + recError + ' (' + speechErrorKo(recError) + ')';
+};
+r.onend = function(){
+recActive = false;
+// 안드로이드 크롬은 continuous=false에서 한 문장이 끝나면 스스로 onend를 낸다.
+// 녹음 중이고 텍스트가 잡혔거나 말소리/오류가 있었으면 즉시 자동으로 stopRecording()(평가·리포트)까지 진행한다.
+if (isRecording && !recFinishing) {
+var hasText = (recFinalText + ' ' + recInterimText).trim().length > 0;
+if (hasText || recError || recHasSpeech) {
+recFinishing = true;
+stopRecording();
+}
+}
+};
+
+try {
+r.start();
+} catch (e) {
+recError = 'start-failed';
+recognition = null;
+recActive = false;
+statusText.innerText = '음성 인식 오류: start-failed (' + speechErrorKo('start-failed') + ')';
+alert('음성 인식 시작 오류(start-failed): ' + (e && e.message ? e.message : e));
+return;
+}
+recognition = r;
+recActive = true;
+isRecording = true;
+recordBtn.classList.add('recording');
+recordBtn.innerText = '⏹️';
+statusText.innerText = '듣고 있어요... (문장이 끝나면 자동 평가)';
+var liveEl = document.getElementById('liveTranscript');
+if (liveEl) { liveEl.textContent = '들린 말: 듣고 있어요...'; liveEl.style.display = 'block'; }
+document.getElementById('reportSheet').style.display = 'none';
+startWaveAnimation();
+}
+
+async function startFallbackRecording(recordBtn, statusText){
+if (isRecording || fallbackStarting) return;
 if (!window.isSecureContext || !navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
 alert('로컬 파일(file://, content://)에서는 브라우저 보안상 마이크가 차단됩니다.\nhttps:// 주소나 http://localhost에서 열어 주세요.');
 return;
 }
 
+fallbackStarting = true;
 try {
 mediaStream = await navigator.mediaDevices.getUserMedia({ audio: true });
 audioCtx = new (window.AudioContext || window.webkitAudioContext)();
@@ -871,48 +1090,15 @@ waveBars[i].style.background = '#10B981';
 }
 };
 
-// 음성 인식 시작 (지원 브라우저에서만)
-recFinalText = '';
-recInterimText = '';
-recError = null;
-recActive = false;
-if (SpeechRecognitionCtor) {
-try {
-recognition = new SpeechRecognitionCtor();
-recognition.lang = 'en-US';
-recognition.continuous = true;
-recognition.interimResults = true;
-recognition.maxAlternatives = 1;
-recognition.onresult = function(ev){
-var fin = '', inter = '';
-for (var i = ev.resultIndex; i < ev.results.length; i++) {
-var r = ev.results[i];
-if (r.isFinal) fin += r[0].transcript + ' ';
-else inter += r[0].transcript + ' ';
-}
-if (fin) recFinalText = (recFinalText + ' ' + fin).trim();
-recInterimText = inter.trim();
-};
-recognition.onerror = function(ev){
-recError = (ev && ev.error) ? ev.error : 'error';
-};
-recognition.onend = function(){ recActive = false; };
-recognition.start();
-recActive = true;
-} catch (e) {
-recError = 'start-failed';
-recognition = null;
-recActive = false;
-}
-}
-
 isRecording = true;
+fallbackStarting = false;
 recordBtn.classList.add('recording');
 recordBtn.innerText = '⏹️';
 statusText.innerText = '말하는 중... (완료 시 버튼 클릭)';
 document.getElementById('reportSheet').style.display = 'none';
 
 } catch (err) {
+fallbackStarting = false;
 console.error(err);
 cleanupAudio();
 if (err.name === 'NotAllowedError' || err.name === 'PermissionDeniedError') {
@@ -932,6 +1118,8 @@ var recordBtn = document.getElementById('recordBtn');
 var statusText = document.getElementById('recordStatus');
 
 isRecording = false;
+recFinishing = true;
+stopWaveAnimation();
 cleanupAudio();
 
 recordBtn.classList.remove('recording');
@@ -950,27 +1138,28 @@ while (recActive && waited < 1400) {
 await sleep(80);
 waited += 80;
 }
-heard = (recFinalText + ' ' + recInterimText).trim();
+heard = (recFinalText + ' ' + recInterimText).replace(/\s+/g, ' ').trim();
 err = recError;
-try {
-recognition.onresult = null;
-recognition.onerror = null;
-recognition.onend = null;
-recognition.abort();
-} catch (e) {}
-recognition = null;
-recActive = false;
+resetRecognition();
 }
 
+var wordCount = normalizeWords(heard).length;
+if (supported && wordCount > 0) {
 statusText.innerText = '평가 분석 완료!';
+} else if (supported) {
+statusText.innerText = err ? ('음성 인식 오류: ' + err + ' (' + speechErrorKo(err) + ')') : '인식된 문장이 없습니다';
+} else {
+statusText.innerText = '음성 인식 미지원 브라우저';
+}
 evaluateAndRender(cur, heard, err, supported);
 }
 
-async function toggleRecording(){
+function toggleRecording(){
 if (!isRecording) {
-await startRecording();
+// 클릭 제스처 안에서 동기 실행: SpeechRecognition.start()가 await 뒤로 밀리지 않게 한다
+startRecording();
 } else {
-await stopRecording();
+stopRecording();
 }
 }
 
@@ -1082,7 +1271,7 @@ status.textContent = supported ? '인식 없음' : '분석 불가';
 status.style.color = '#FBBF24';
 var sub = !supported
 ? '이 브라우저는 음성 인식(SpeechRecognition)을 지원하지 않아 채점할 수 없습니다. Chrome 최신 버전에서 다시 시도해 주세요.'
-: (err ? '음성 인식 오류(' + escapeHtml(String(err)) + ')로 인식된 문장이 없습니다. 조용한 곳에서 다시 시도해 주세요.' : '마이크 가까이에서 또렷하게 읽으면 인식된 문장과 비교해 채점합니다.');
+: (err ? '음성 인식 오류(' + escapeHtml(String(err)) + '): ' + escapeHtml(speechErrorKo(err)) + ' 인식된 문장이 없어 채점하지 않았습니다.' : '마이크 가까이에서 또렷하게 읽으면 인식된 문장과 비교해 채점합니다.');
 body.innerHTML = '<div class="notice-box">🎙️ 음성 인식을 지원하지 않거나 인식된 문장이 없습니다.<br><span class="notice-sub">' + sub + '</span></div>';
 sheet.style.display = 'flex';
 try { sheet.scrollIntoView({ behavior: 'smooth', block: 'nearest' }); } catch (e) {}
@@ -1144,6 +1333,7 @@ var body = document.getElementById('reportBody');
 if (body) body.innerHTML = '';
 var statusText = document.getElementById('recordStatus');
 if (statusText) statusText.textContent = '버튼을 누르고 문장을 따라 읽으세요';
+resetLiveTranscript();
 }
 
 // --- 7. 홈 화면 렌더링 ---
