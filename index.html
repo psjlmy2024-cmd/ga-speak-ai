@@ -20,6 +20,8 @@
 }
 
 * { box-sizing: border-box; margin: 0; padding: 0; user-select: none; -webkit-tap-highlight-color: transparent; }
+input, select, textarea { user-select: text; -webkit-user-select: text; }
+button { font-family: inherit; }
 
 html, body {
 width: 100%;
@@ -34,6 +36,7 @@ font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, A
 .app-viewport {
 width: 100vw;
 height: 100vh;
+height: 100dvh;
 display: flex;
 flex-direction: column;
 justify-content: space-between;
@@ -44,7 +47,7 @@ padding-bottom: env(safe-area-inset-bottom);
 
 /* 헤더 영역 */
 .app-header {
-padding: 16px 20px;
+padding: 14px 20px;
 display: flex;
 justify-content: space-between;
 align-items: center;
@@ -52,18 +55,24 @@ background: rgba(30, 41, 59, 0.8);
 backdrop-filter: blur(12px);
 border-bottom: 1px solid rgba(255, 255, 255, 0.08);
 z-index: 10;
+flex: 0 0 auto;
 }
 .brand-logo { font-size: 18px; font-weight: 800; letter-spacing: 0.5px; color: #FFF; display: flex; align-items: center; gap: 8px; }
 .brand-badge { background: linear-gradient(135deg, #6366F1, #8B5CF6); font-size: 10px; padding: 2px 8px; border-radius: 12px; font-weight: 700; }
 .streak-tag { background: rgba(245, 158, 11, 0.15); color: #FBBF24; font-size: 12px; padding: 6px 12px; border-radius: 20px; font-weight: 700; border: 1px solid rgba(245, 158, 11, 0.3); }
 
+/* 뷰(tab) 컨테이너 */
+.view { display: none; flex: 1 1 auto; min-height: 0; flex-direction: column; }
+.view.active { display: flex; }
+
 /* 카테고리 칩 슬라이더 */
 .category-bar {
 display: flex;
 gap: 10px;
-padding: 14px 20px 6px;
+padding: 12px 20px 6px;
 overflow-x: auto;
 scrollbar-width: none;
+flex: 0 0 auto;
 }
 .category-bar::-webkit-scrollbar { display: none; }
 .chip {
@@ -76,34 +85,71 @@ border-radius: 20px;
 font-size: 13px;
 font-weight: 600;
 transition: all 0.2s;
+cursor: pointer;
+white-space: nowrap;
 }
 .chip.active { background: var(--primary); color: #FFF; border-color: var(--primary-dark); box-shadow: 0 4px 12px rgba(99, 102, 241, 0.3); }
 
 /* 메인 스크롤 가능 컨텐츠 */
 .content-body {
-flex: 1;
+flex: 1 1 auto;
+min-height: 0;
 overflow-y: auto;
-padding: 12px 20px;
+padding: 12px 20px 24px;
 display: flex;
 flex-direction: column;
-gap: 16px;
+gap: 14px;
+-webkit-overflow-scrolling: touch;
 }
+.view-title { font-size: 17px; font-weight: 800; color: #FFF; margin-top: 4px; }
+.view-sub { font-size: 12px; color: var(--text-sub); margin-top: -8px; }
+
+/* 필터 영역 */
+.filter-row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.filter-row.wrap { flex-wrap: wrap; }
+.diff-chips { display: flex; gap: 6px; flex: 1 1 auto; flex-wrap: wrap; }
+.diff-chip {
+background: var(--surface);
+border: 1px solid rgba(255,255,255,0.1);
+color: var(--text-sub);
+padding: 6px 12px;
+border-radius: 14px;
+font-size: 12px;
+font-weight: 700;
+cursor: pointer;
+transition: all 0.15s;
+}
+.diff-chip.active { background: var(--primary); color: #FFF; border-color: var(--primary-dark); }
+.sit-select, .sel-input {
+background: var(--surface);
+color: #E2E8F0;
+border: 1px solid rgba(255,255,255,0.12);
+border-radius: 14px;
+padding: 7px 10px;
+font-size: 12px;
+font-weight: 600;
+max-width: 190px;
+outline: none;
+}
+.sel-input { width: 100%; max-width: none; padding: 11px 14px; border-radius: 14px; font-size: 14px; }
+.sel-input::placeholder { color: #64748B; }
 
 /* 3D/Canvas AI 캐릭터 카드 */
 .avatar-card {
 background: linear-gradient(180deg, #1E293B 0%, #0F172A 100%);
 border-radius: 24px;
 border: 1px solid rgba(255, 255, 255, 0.1);
-padding: 16px;
+padding: 14px;
 display: flex;
 flex-direction: column;
 align-items: center;
 position: relative;
 box-shadow: 0 12px 32px rgba(0,0,0,0.4);
+flex: 0 0 auto;
 }
 .avatar-canvas-wrapper {
-width: 140px;
-height: 140px;
+width: 116px;
+height: 116px;
 border-radius: 50%;
 background: radial-gradient(circle, #334155 0%, #1E293B 100%);
 border: 3px solid var(--primary);
@@ -111,7 +157,7 @@ display: flex;
 justify-content: center;
 align-items: center;
 overflow: hidden;
-margin-bottom: 12px;
+margin-bottom: 8px;
 box-shadow: 0 0 20px rgba(99, 102, 241, 0.3);
 }
 
@@ -119,10 +165,12 @@ box-shadow: 0 0 20px rgba(99, 102, 241, 0.3);
 .sentence-card {
 background: var(--surface);
 border-radius: 20px;
-padding: 20px;
+padding: 18px;
 border: 1px solid rgba(255,255,255,0.08);
 text-align: center;
+flex: 0 0 auto;
 }
+.sentence-meta { display: flex; justify-content: center; align-items: center; gap: 6px; flex-wrap: wrap; margin-bottom: 10px; }
 .tag-location {
 display: inline-block;
 background: rgba(99, 102, 241, 0.15);
@@ -131,10 +179,37 @@ font-size: 11px;
 font-weight: 700;
 padding: 4px 12px;
 border-radius: 8px;
-margin-bottom: 10px;
 }
+.tag-diff { font-size: 11px; font-weight: 800; padding: 4px 10px; border-radius: 8px; }
+.tag-diff.diff-basic { background: rgba(16, 185, 129, 0.15); color: #34D399; }
+.tag-diff.diff-real { background: rgba(245, 158, 11, 0.15); color: #FBBF24; }
+.tag-diff.diff-sudden { background: rgba(239, 68, 68, 0.15); color: #F87171; }
 .en-sentence { font-size: 19px; font-weight: 700; color: #FFF; line-height: 1.4; margin-bottom: 8px; word-break: keep-all; }
-.kr-sentence { font-size: 13px; color: var(--text-sub); margin-bottom: 16px; }
+.kr-sentence { font-size: 13px; color: var(--text-sub); margin-bottom: 12px; }
+
+.tip-box {
+display: block;
+background: rgba(15, 23, 42, 0.6);
+border-left: 3px solid var(--accent);
+border-radius: 10px;
+padding: 10px 12px;
+font-size: 12px;
+line-height: 1.55;
+color: #C7D2FE;
+text-align: left;
+margin-bottom: 12px;
+}
+.tip-toggle {
+background: none;
+border: none;
+color: #A5B4FC;
+font-size: 11px;
+font-weight: 700;
+cursor: pointer;
+margin: 0 auto 10px;
+display: block;
+padding: 2px 8px;
+}
 
 /* 원어민 음성 재생 컨트롤 */
 .native-audio-ctrl { display: flex; justify-content: center; gap: 10px; }
@@ -153,13 +228,31 @@ cursor: pointer;
 }
 .btn-audio:active { transform: scale(0.96); }
 
+/* 문장 이동 & 즐겨찾기 */
+.sentence-nav { display: flex; justify-content: center; align-items: center; gap: 8px; flex: 0 0 auto; }
+.btn-nav {
+background: var(--surface);
+border: 1px solid rgba(255,255,255,0.1);
+color: #E2E8F0;
+padding: 9px 12px;
+border-radius: 12px;
+font-size: 12px;
+font-weight: 700;
+cursor: pointer;
+}
+.btn-nav:active { transform: scale(0.96); }
+.btn-nav.fav-btn { font-size: 16px; padding: 7px 12px; }
+.btn-nav.fav-btn.active { color: #FBBF24; border-color: rgba(245,158,11,0.5); background: rgba(245,158,11,0.12); }
+.counter { font-size: 12px; color: var(--text-sub); font-weight: 700; min-width: 54px; text-align: center; }
+
 /* 녹음 & 컨트롤 인터페이스 */
 .record-section {
 display: flex;
 flex-direction: column;
 align-items: center;
 gap: 10px;
-margin-top: 4px;
+margin-top: 2px;
+flex: 0 0 auto;
 }
 .waveform-box {
 width: 100%;
@@ -201,21 +294,17 @@ box-shadow: 0 8px 24px rgba(16, 185, 129, 0.4);
 /* 실시간 세부 평가지 바텀시트 (Detail Report) */
 .report-sheet {
 background: var(--surface);
-border-radius: 24px 24px 0 0;
-border-top: 1px solid rgba(255, 255, 255, 0.15);
-padding: 20px;
+border-radius: 24px;
+border: 1px solid rgba(255, 255, 255, 0.15);
+padding: 18px;
 display: none;
 flex-direction: column;
-gap: 16px;
-animation: slideUp 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+gap: 14px;
+flex: 0 0 auto;
 }
-@keyframes slideUp {
-from { transform: translateY(100%); }
-to { transform: translateY(0); }
-}
-
 .report-header { display: flex; justify-content: space-between; align-items: center; }
-.report-title { font-size: 16px; font-weight: 800; color: #FFF; display: flex; align-items: center; gap: 6px; }
+.report-title { font-size: 15px; font-weight: 800; color: #FFF; display: flex; align-items: center; gap: 6px; }
+#reportBody { display: flex; flex-direction: column; gap: 14px; }
 
 /* 점수 요약 그리드 */
 .scores-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
@@ -236,7 +325,8 @@ border-radius: 14px;
 padding: 14px;
 border: 1px solid rgba(255, 255, 255, 0.05);
 }
-.phoneme-words { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
+.box-title { font-size: 12px; font-weight: 700; color: #CBD5E1; }
+.phoneme-words { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
 .word-badge {
 padding: 6px 10px;
 border-radius: 8px;
@@ -249,7 +339,8 @@ align-items: center;
 .word-badge.good { background: rgba(16, 185, 129, 0.15); color: #34D399; border: 1px solid rgba(16, 185, 129, 0.3); }
 .word-badge.warn { background: rgba(245, 158, 11, 0.15); color: #FBBF24; border: 1px solid rgba(245, 158, 11, 0.3); }
 .word-badge.bad { background: rgba(239, 68, 68, 0.15); color: #F87171; border: 1px solid rgba(239, 68, 68, 0.3); }
-.phoneme-tip { font-size: 10px; opacity: 0.8; font-weight: 500; margin-top: 2px; }
+.phoneme-tip { font-size: 10px; opacity: 0.85; font-weight: 500; margin-top: 2px; }
+.heard-text { font-size: 13px; color: #E2E8F0; margin-top: 8px; line-height: 1.5; word-break: break-word; }
 
 /* AI 피드백 팁 카드 */
 .ai-feedback-card {
@@ -259,12 +350,109 @@ padding: 12px 14px;
 border-radius: 12px;
 font-size: 12px;
 color: #C7D2FE;
-line-height: 1.5;
+line-height: 1.55;
 }
+.notice-box {
+background: rgba(245, 158, 11, 0.1);
+border: 1px solid rgba(245, 158, 11, 0.3);
+border-radius: 12px;
+padding: 12px 14px;
+font-size: 12px;
+color: #FDE68A;
+line-height: 1.55;
+}
+.notice-sub { display: inline-block; margin-top: 4px; color: #FCD34D; font-size: 11px; opacity: 0.9; }
+
+/* 장소별 그리드 */
+.places-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; }
+.place-card {
+background: var(--surface);
+border: 1px solid rgba(255,255,255,0.08);
+border-radius: 18px;
+padding: 14px;
+text-align: left;
+color: inherit;
+cursor: pointer;
+display: flex;
+flex-direction: column;
+gap: 6px;
+transition: transform 0.12s;
+}
+.place-card:active { transform: scale(0.97); }
+.place-emoji { font-size: 24px; }
+.place-name { font-size: 14px; font-weight: 800; color: #FFF; }
+.place-meta { font-size: 11px; color: var(--text-sub); }
+.place-done { font-size: 11px; color: #A5B4FC; font-weight: 700; }
+.progress { width: 100%; height: 6px; background: var(--surface-light); border-radius: 4px; overflow: hidden; }
+.progress-fill { height: 100%; background: linear-gradient(90deg, #6366F1, #10B981); border-radius: 4px; transition: width 0.3s; }
+
+/* 상황별 리스트 */
+.sit-list { display: flex; flex-direction: column; gap: 8px; }
+.sit-item {
+background: var(--surface);
+border: 1px solid rgba(255,255,255,0.08);
+border-radius: 14px;
+padding: 12px;
+text-align: left;
+color: inherit;
+cursor: pointer;
+display: flex;
+flex-direction: column;
+gap: 4px;
+}
+.sit-item:active { transform: scale(0.99); }
+.sit-en { font-size: 14px; font-weight: 700; color: #FFF; line-height: 1.35; }
+.sit-kr { font-size: 12px; color: var(--text-sub); }
+.sit-meta { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 3px; align-items: center; }
+.mini-tag { font-size: 10px; font-weight: 700; padding: 3px 8px; border-radius: 6px; background: rgba(148,163,184,0.15); color: #CBD5E1; }
+.best-tag { background: rgba(16,185,129,0.15); color: #34D399; }
+.fav-star { color: #FBBF24; }
+.muted { font-size: 12px; color: var(--text-sub); }
+
+/* 리포트 */
+.report-stats-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
+.stat-card {
+background: var(--surface);
+border: 1px solid rgba(255,255,255,0.08);
+border-radius: 16px;
+padding: 14px;
+text-align: center;
+}
+.stat-val { font-size: 20px; font-weight: 800; color: #FFF; }
+.stat-lbl { font-size: 11px; color: var(--text-sub); margin-top: 3px; }
+.rp-item { display: flex; flex-direction: column; gap: 6px; margin-bottom: 10px; }
+.rp-head { display: flex; justify-content: space-between; font-size: 12px; font-weight: 700; color: #E2E8F0; }
+.rp-count { color: var(--text-sub); font-weight: 600; }
+.hist-item {
+background: var(--surface);
+border: 1px solid rgba(255,255,255,0.08);
+border-radius: 12px;
+padding: 10px 12px;
+margin-bottom: 8px;
+}
+.hist-top { display: flex; justify-content: space-between; gap: 10px; align-items: flex-start; }
+.hist-en { font-size: 12px; font-weight: 700; color: #FFF; line-height: 1.35; }
+.hist-score { font-size: 14px; font-weight: 800; color: var(--accent); white-space: nowrap; }
+.hist-meta { font-size: 10px; color: var(--text-sub); margin-top: 4px; }
+.empty-msg { font-size: 12px; color: var(--text-sub); line-height: 1.5; padding: 10px 2px; }
+.section-h { font-size: 14px; font-weight: 800; color: #FFF; margin-top: 6px; }
+.btn-danger {
+background: rgba(239, 68, 68, 0.12);
+border: 1px solid rgba(239, 68, 68, 0.4);
+color: #F87171;
+padding: 12px;
+border-radius: 14px;
+font-size: 13px;
+font-weight: 700;
+cursor: pointer;
+margin-top: 6px;
+}
+.btn-danger:active { transform: scale(0.98); }
 
 /* 하단 탭바 */
 .bottom-nav {
-height: 64px;
+height: 62px;
+flex: 0 0 auto;
 background: var(--surface);
 border-top: 1px solid rgba(255, 255, 255, 0.08);
 display: flex;
@@ -280,6 +468,10 @@ color: var(--text-sub);
 text-decoration: none;
 font-size: 10px;
 font-weight: 600;
+background: none;
+border: none;
+cursor: pointer;
+padding: 6px 14px;
 }
 .nav-item.active { color: var(--primary); }
 .nav-icon { font-size: 18px; }
@@ -294,25 +486,23 @@ font-weight: 600;
 <div class="brand-logo">
 GA SPEAK <span class="brand-badge">PRO</span>
 </div>
-<div class="streak-tag">🔥 5일 연속 달성</div>
+<div class="streak-tag" id="headerStat">완료 0 / 216</div>
 </header>
 
-<!-- 카테고리 칩 스크롤 -->
-<div class="category-bar">
-<button class="chip active">☕ 카페/식당</button>
-<button class="chip">✈️ 공항/입국</button>
-<button class="chip">🏨 호텔/숙박</button>
-<button class="chip">🛍️ 쇼핑/마트</button>
-<button class="chip">🚕 택시/교통</button>
-</div>
+<!-- 홈 탭 -->
+<section class="view active" id="view-home">
+<div class="category-bar" id="categoryBar"></div>
+<main class="content-body" id="homeBody">
 
-<!-- 메인 가동 영역 -->
-<main class="content-body">
+<div class="filter-row">
+<div class="diff-chips" id="diffChips"></div>
+<select id="sitSelect" class="sit-select" aria-label="상황 필터"></select>
+</div>
 
 <!-- AI 가상 아바타 영역 -->
 <div class="avatar-card">
 <div class="avatar-canvas-wrapper">
-<canvas id="avatarCanvas" width="140" height="140"></canvas>
+<canvas id="avatarCanvas" width="140" height="140" style="width:104px;height:104px;"></canvas>
 </div>
 <div style="font-size: 13px; font-weight: 700; color: #E2E8F0;">Sarah (GA 표준 발음 튜터)</div>
 <div style="font-size: 11px; color: var(--text-sub); margin-top: 2px;">미국 서부 표준 억양 지도</div>
@@ -320,14 +510,30 @@ GA SPEAK <span class="brand-badge">PRO</span>
 
 <!-- 발음 연습 대상 문장 카드 -->
 <div class="sentence-card">
-<span class="tag-location">카페 주문하기</span>
+<div class="sentence-meta">
+<span class="tag-location" id="tagCat">카페/식당</span>
+<span class="tag-location" id="tagSit">카페 주문</span>
+<span class="tag-diff diff-basic" id="tagDiff">기초</span>
+</div>
 <div class="en-sentence" id="targetSentence">"Can I get a tall iced Americano to go, please?"</div>
-<div class="kr-sentence">아이스 아메리카노 톨 사이즈 포장으로 부탁해요.</div>
+<div class="kr-sentence" id="krSentence">아이스 아메리카노 톨 사이즈 포장으로 주세요.</div>
+
+<button class="tip-toggle" id="btnTip" type="button">💡 발음 팁 숨기기</button>
+<div class="tip-box" id="tipBox"></div>
 
 <div class="native-audio-ctrl">
-<button class="btn-audio" onclick="playNativeAudio(1.0)">🔊 원어민 (1.0x)</button>
-<button class="btn-audio" onclick="playNativeAudio(0.75)">🐢 천천히 (0.75x)</button>
+<button class="btn-audio" id="btnPlay10" type="button">🔊 원어민 (1.0x)</button>
+<button class="btn-audio" id="btnPlay075" type="button">🐢 천천히 (0.75x)</button>
 </div>
+</div>
+
+<!-- 문장 이동 / 즐겨찾기 -->
+<div class="sentence-nav">
+<button class="btn-nav" id="btnPrev" type="button">◀</button>
+<span class="counter" id="counter">1 / 24</span>
+<button class="btn-nav" id="btnRandom" type="button">🔀</button>
+<button class="btn-nav" id="btnNext" type="button">▶</button>
+<button class="btn-nav fav-btn" id="btnFav" type="button" aria-label="즐겨찾기">☆</button>
 </div>
 
 <!-- 실시간 녹음 인터페이스 -->
@@ -339,140 +545,298 @@ GA SPEAK <span class="brand-badge">PRO</span>
 <div class="wave-bar"></div><div class="wave-bar"></div>
 </div>
 
-<button class="record-btn" id="recordBtn" onclick="toggleRecording()">🎙️</button>
-<div style="font-size: 12px; color: var(--text-sub);" id="recordStatus">버튼을 누르고 문장을 따라 읽으세요</div>
+<button class="record-btn" id="recordBtn" type="button">🎙️</button>
+<div style="font-size: 12px; color: var(--text-sub); text-align: center;" id="recordStatus">버튼을 누르고 문장을 따라 읽으세요</div>
 </div>
 
 <!-- 정밀 평가 리포트 시트 -->
 <div class="report-sheet" id="reportSheet">
 <div class="report-header">
 <div class="report-title">📊 실시간 GA 발음 정밀 평가지</div>
-<span style="font-size: 11px; color: var(--accent); font-weight: 700;">분석 완료</span>
+<span id="reportStatus" style="font-size: 11px; color: var(--accent); font-weight: 700;">분석 완료</span>
 </div>
-
-<!-- 점수 요약 -->
-<div class="scores-grid">
-<div class="score-card">
-<div class="score-val" id="scoreAcc">92</div>
-<div class="score-lbl">정확도 (Accuracy)</div>
-</div>
-<div class="score-card">
-<div class="score-val" id="scoreFlu">88</div>
-<div class="score-lbl">유창성 (Fluency)</div>
-</div>
-<div class="score-card">
-<div class="score-val" id="scorePro">85</div>
-<div class="score-lbl">억양 (Prosody)</div>
-</div>
-</div>
-
-<!-- 단어 및 음소 단위 피드백 -->
-<div class="phoneme-analysis-box">
-<div style="font-size: 12px; font-weight: 700; color: #CBD5E1;">🔍 단어/음소 세부 피드백</div>
-<div class="phoneme-words">
-<div class="word-badge good">Can <span class="phoneme-tip">98점</span></div>
-<div class="word-badge good">I <span class="phoneme-tip">95점</span></div>
-<div class="word-badge good">get a <span class="phoneme-tip">Flap-T (91)</span></div>
-<div class="word-badge warn">iced <span class="phoneme-tip">모음길이(72)</span></div>
-<div class="word-badge bad">Americano <span class="phoneme-tip">r/l 오차(58)</span></div>
-</div>
-</div>
-
-<!-- AI 피드백 메시지 -->
-<div class="ai-feedback-card">
-💡 <strong>AI 발음 코칭:</strong> 'Americano' 발음 시 <strong>/r/</strong> 음소에서 혀끝이 입천장에 닿지 않도록 뒤로 당겨주세요. 'get a'의 연음 흐름은 아주 자연스럽습니다!
-</div>
+<div id="reportBody"></div>
 </div>
 
 </main>
+</section>
+
+<!-- 장소별 탭 -->
+<section class="view" id="view-places">
+<main class="content-body">
+<div class="view-title">📍 장소별</div>
+<div class="view-sub">9개 장소 · 장소당 24문장 (기초 8 / 실전 8 / 돌발상황 8)</div>
+<div class="places-grid" id="placesGrid"></div>
+</main>
+</section>
+
+<!-- 상황별 탭 -->
+<section class="view" id="view-situations">
+<main class="content-body">
+<div class="view-title">💬 상황별 문장</div>
+<div class="view-sub">전체 216문장을 장소·난이도·즐겨찾기·키워드로 찾아보세요</div>
+<input type="text" id="searchInput" class="sel-input" placeholder="🔍 영어·한국어·상황 키워드 검색 (예: 공항, 환불, 커피)" autocomplete="off">
+<div class="filter-row wrap">
+<select id="sitCatSelect" class="sit-select" aria-label="장소 선택"></select>
+<select id="sitDiffSelect" class="sit-select" aria-label="난이도 선택"></select>
+<button id="favFilterBtn" class="diff-chip" type="button">⭐ 즐겨찾기만</button>
+</div>
+<div class="muted" id="sitCount"></div>
+<div class="sit-list" id="sitList"></div>
+</main>
+</section>
+
+<!-- 리포트 탭 -->
+<section class="view" id="view-report">
+<main class="content-body">
+<div class="view-title">📊 리포트</div>
+<div class="view-sub">녹음 평가가 실제로 인식된 문장과 일치한 만큼만 기록됩니다</div>
+<div class="report-stats-grid">
+<div class="stat-card"><div class="stat-val" id="statAttempts">0</div><div class="stat-lbl">총 연습 횟수</div></div>
+<div class="stat-card"><div class="stat-val" id="statDone">0 / 216</div><div class="stat-lbl">완료 문장 수</div></div>
+<div class="stat-card"><div class="stat-val" id="statAvg">–</div><div class="stat-lbl">평균 일치도</div></div>
+<div class="stat-card"><div class="stat-val" id="statFav">0</div><div class="stat-lbl">즐겨찾기 문장</div></div>
+</div>
+<div class="section-h">장소별 달성률</div>
+<div id="reportPlaces"></div>
+<div class="section-h">최근 연습 기록 (최근 20건)</div>
+<div id="historyList"></div>
+<button class="btn-danger" id="resetBtn" type="button">연습 기록·즐겨찾기 초기화</button>
+</main>
+</section>
 
 <!-- 하단 네비게이션 탭바 -->
-<nav class="bottom-nav">
-<a href="#" class="nav-item active"><span class="nav-icon">🏠</span>홈</a>
-<a href="#" class="nav-item"><span class="nav-icon">📍</span>장소별</a>
-<a href="#" class="nav-item"><span class="nav-icon">💬</span>상황별</a>
-<a href="#" class="nav-item"><span class="nav-icon">📊</span>리포트</a>
+<nav class="bottom-nav" id="bottomNav">
+<button class="nav-item active" data-tab="home" type="button"><span class="nav-icon">🏠</span>홈</button>
+<button class="nav-item" data-tab="places" type="button"><span class="nav-icon">📍</span>장소별</button>
+<button class="nav-item" data-tab="situations" type="button"><span class="nav-icon">💬</span>상황별</button>
+<button class="nav-item" data-tab="report" type="button"><span class="nav-icon">📊</span>리포트</button>
 </nav>
 
 </div>
 
+<script type="application/json" id="sentenceData">[{"id":"cafe-01","cat":"cafe","sit":"입장/착석","diff":"기초","en":"A table for two, please.","kr":"두 명 자리 부탁해요.","tip":"table for는 '테이블퍼'로 자연스럽게 잇고, for는 약하게 줄여요. two의 /uː/는 입술을 둥글게 오므려 길게 끌어 주세요."},{"id":"cafe-02","cat":"cafe","sit":"카페 주문","diff":"기초","en":"Can I get a tall iced Americano to go, please?","kr":"아이스 아메리카노 톨 사이즈 포장으로 주세요.","tip":"Can I get a는 '캐나이게러'처럼 한 번에 연음하고, get a의 t는 부드러운 Flap-T로 '거'에 가깝게 발음해요. to go의 to도 약하게 '터'로 줄입니다."},{"id":"cafe-03","cat":"cafe","sit":"카페 주문","diff":"기초","en":"Can I see the menu, please?","kr":"메뉴판 좀 주시겠어요?","tip":"Can I는 '캐나이'로 붙여 읽고, the는 짧게 '더'. menu는 '멘뉴'로 첫 음절에 강세를 주세요."},{"id":"cafe-04","cat":"cafe","sit":"카페 주문","diff":"기초","en":"I'd like a small latte, please.","kr":"작은 라떼 한 잔 주세요.","tip":"I'd like a는 '아이드 라이커'로 연음돼요. small의 /sm/은 공기를 머금고 한 호흡으로, latte는 '라테이'로 끝 t를 또렷하게."},{"id":"cafe-05","cat":"cafe","sit":"카페 주문","diff":"기초","en":"Could I get some water, please?","kr":"물 좀 주시겠어요?","tip":"Could I는 '쿠다이'로 이어지고, get some의 /t/는 /s/ 앞에서 거의 들리지 않아요. water는 Flap-T로 '와러'처럼 부드럽게."},{"id":"cafe-06","cat":"cafe","sit":"입장/착석","diff":"기초","en":"Do you have a table for three?","kr":"세 명 자리 있나요?","tip":"Do you는 '두유'보다 '디유'에 가깝게, have a는 '해버'로 약하게 붙여요. three는 혀끝을 윗니 뒤에 대고 마찰하는 /θ/를 살려요."},{"id":"cafe-07","cat":"cafe","sit":"계산/팁","diff":"기초","en":"How much is this?","kr":"이거 얼마예요?","tip":"How much의 /h/는 숨을 가볍게 흘리고, is this는 '이즈디스'처럼 /z/와 /ð/를 이어 붙여요."},{"id":"cafe-08","cat":"cafe","sit":"입장/착석","diff":"기초","en":"It's to go, please.","kr":"포장이요.","tip":"It's to go는 '잇츠터고'로, to는 '투'가 아닌 약한 '터'로 줄여요. It's의 /ts/는 짧고 또렷하게."},{"id":"cafe-09","cat":"cafe","sit":"카페 주문","diff":"실전","en":"Could I get that with oat milk instead of regular?","kr":"일반 우유 대신 오트 밀크로 주시겠어요?","tip":"Could I get that은 '쿠다이 게댓'으로 연음과 Flap-T가 이어져요. instead of는 '인스테더브'처럼 of를 /əv/로 약하게."},{"id":"cafe-10","cat":"cafe","sit":"식당 주문","diff":"실전","en":"I'll have the grilled salmon with a side salad.","kr":"구운 연어에 사이드 샐러드로 할게요.","tip":"grilled의 /d/는 거의 안 들리고, salmon은 l을 묵음으로 '새먼'이에요. side salad는 /d/와 /s/가 만나 '사이쌜럿'처럼 들려요."},{"id":"cafe-11","cat":"cafe","sit":"식사 중 요청","diff":"실전","en":"Could we get a refill on the coffee, please?","kr":"커피 리필 한 잔 더 주시겠어요?","tip":"refill은 명사라 앞에 강세를 두고, get a refill on은 '게러 리필온'으로 연음해요. refill의 /f/를 살려요."},{"id":"cafe-12","cat":"cafe","sit":"식당 주문","diff":"실전","en":"Is this dish very spicy?","kr":"이 요리 많이 매운가요?","tip":"Is this는 '이즈디스'로 연결, very는 /v/에서 윗니를 아랫입술에 살짝 대고, spicy는 /sp/에 공기를 담아 '스파이시'."},{"id":"cafe-13","cat":"cafe","sit":"식당 주문","diff":"실전","en":"Can we get the check when you have a minute?","kr":"시간 되실 때 계산서 좀 주시겠어요?","tip":"when you는 '웬유'로 붙고, have a minute는 '해버 미닛'으로 약하게 흘려요. check의 /tʃ/는 '취'가 아닌 '체크'로."},{"id":"cafe-14","cat":"cafe","sit":"식사 중 요청","diff":"실전","en":"Could I have the dressing on the side?","kr":"드레싱은 따로 주시겠어요?","tip":"Could I have는 '쿠다이 해브'로 이어지고, on the side는 '온더사이드'로 the를 짧게. dressing의 /dr/은 혀를 뒤로 말아요."},{"id":"cafe-15","cat":"cafe","sit":"계산/팁","diff":"실전","en":"Let's split the bill, please.","kr":"계산은 따로따로 할게요.","tip":"split the의 /t/는 /ð/ 앞에서 거의 안 터져요. bill의 /l/은 혀끝을 윗잇몸에 붙이고 길게 울려요."},{"id":"cafe-16","cat":"cafe","sit":"카페 주문","diff":"실전","en":"Could I get that iced, and a little less sweet?","kr":"아이스로, 덜 달게 해 주실 수 있나요?","tip":"get that iced는 '게댓 아이스트'처럼 Flap-T 뒤 연음. less sweet는 /s/ 두 개가 겹쳐 '레스위트'처럼 한 번만 길게."},{"id":"cafe-17","cat":"cafe","sit":"식사 중 요청","diff":"돌발상황","en":"Excuse me, I think this is the wrong order.","kr":"저기요, 이건 제가 주문한 게 아닌 것 같아요.","tip":"Excuse me는 '익스큐즈미'로 z와 m을 잇고, think this는 k를 약하게. wrong은 w 묵음으로 '롱', /r/을 길게."},{"id":"cafe-18","cat":"cafe","sit":"식당 주문","diff":"돌발상황","en":"I'm allergic to peanuts. Does this have any?","kr":"땅콩 알레르기가 있는데, 이거에 땅콩이 들어가나요?","tip":"allergic to는 '얼러직투'로 연결, to는 약하게 '터'. peanuts는 /t/를 Flap-T로 '피너츠'처럼 부드럽게."},{"id":"cafe-19","cat":"cafe","sit":"계산/팁","diff":"돌발상황","en":"The card machine declined my card. Can I try another one?","kr":"카드 결제가 안 됐어요. 다른 카드로 해 볼 수 있을까요?","tip":"declined는 '디클라인드', try another는 '트라이 어너더'로 붙이고 another의 /ð/는 혀끝을 윗니에 살짝."},{"id":"cafe-20","cat":"cafe","sit":"카페 주문","diff":"돌발상황","en":"Sorry, this coffee tastes a little burnt.","kr":"죄송한데 커피가 살짝 탄 맛이 나네요.","tip":"tastes a는 /z/와 /ə/가 이어져 '테이스터'처럼, burnt는 /ɜːr/에 혀를 뒤로 말며 '번트'."},{"id":"cafe-21","cat":"cafe","sit":"입장/착석","diff":"돌발상황","en":"We've been waiting for our table for twenty minutes.","kr":"테이블을 20분째 기다리고 있어요.","tip":"waiting의 /t/는 Flap-T로 '웨이딩', for our는 '퍼라우어'로 붙여요. twenty는 t를 거의 안 내고 '트웬니'에 가깝게."},{"id":"cafe-22","cat":"cafe","sit":"식사 중 요청","diff":"돌발상황","en":"Could I get a box for the leftovers?","kr":"남은 음식 담아 갈 상자 좀 주시겠어요?","tip":"get a box는 '게러 박스'로 Flap-T 연음, leftovers는 '레프토워버즈'로 중간 /t/를 약하게."},{"id":"cafe-23","cat":"cafe","sit":"계산/팁","diff":"돌발상황","en":"I asked for no ice. Could you change it, please?","kr":"노 아이스로 부탁했는데 바꿔 주실 수 있나요?","tip":"asked for는 '애스크트퍼'로 /t/가 약하게 남고, change it은 '체인지잇'으로 연결. no ice는 '노우 아이스'로 w 소리를 살짝."},{"id":"cafe-24","cat":"cafe","sit":"식사 중 요청","diff":"돌발상황","en":"Could we get the music turned down a little? It's too loud.","kr":"음악 소리를 조금 줄여 주실 수 있나요? 너무 커요.","tip":"turned down은 '턴드다운', too loud는 /uː/를 길게 끌고 loud의 /aʊ/를 크게. It's too는 '잇츠투'로 붙여요."},{"id":"airport-01","cat":"airport","sit":"체크인","diff":"기초","en":"I'd like to check in for my flight.","kr":"체크인하러 왔어요.","tip":"check in for는 '체키퍼'처럼 in과 for를 약하게 잇고, flight의 /fl/은 혀를 살짝 뒤로."},{"id":"airport-02","cat":"airport","sit":"체크인","diff":"기초","en":"Here is my passport and ticket.","kr":"여권과 항공권 여기 있습니다.","tip":"Here is는 '히어리즈'로 연결, passport는 /p/를 두 번 살짝 터뜨리는 '패스포트'."},{"id":"airport-03","cat":"airport","sit":"체크인","diff":"기초","en":"Can I have a window seat, please?","kr":"창가 자리로 부탁해요.","tip":"Can I have a는 '캐나이해버'로 한 호흡, window의 /w/는 입술을 동그랗게."},{"id":"airport-04","cat":"airport","sit":"수하물","diff":"기초","en":"How many bags can I check?","kr":"수하물 몇 개까지 부칠 수 있나요?","tip":"check의 /tʃ/는 '취'가 아닌 '체', can I는 '캐나이'로 붙여요."},{"id":"airport-05","cat":"airport","sit":"탑승/환승","diff":"기초","en":"Where is the gate?","kr":"게이트가 어디예요?","tip":"gate의 /t/는 Flap-T로 '게이'처럼 부드럽게, Where is는 '웨어리즈'로 이어요."},{"id":"airport-06","cat":"airport","sit":"탑승/환승","diff":"기초","en":"What time is boarding?","kr":"탑승 시간이 몇 시예요?","tip":"What time의 /t/는 거의 안 터져 '왓타임'처럼, boarding은 /ɔːr/에 혀를 뒤로."},{"id":"airport-07","cat":"airport","sit":"수하물","diff":"기초","en":"I have one carry-on bag.","kr":"기내 반입 가방 하나 있습니다.","tip":"carry-on은 '캐리온'으로 붙이고, bag의 /æ/는 입을 옆으로 벌려 '배그'."},{"id":"airport-08","cat":"airport","sit":"탑승/환승","diff":"기초","en":"Is this the line for boarding?","kr":"이게 탑승 줄인가요?","tip":"Is this the는 '이즈디스더'로 붙이고, line의 /aɪ/를 길게, boarding은 /ɔːr/로 혀를 뒤로."},{"id":"airport-09","cat":"airport","sit":"출입국 심사","diff":"실전","en":"I'm here for sightseeing, and I'll be staying for ten days.","kr":"관광하러 왔고 열흘 머물 예정입니다.","tip":"for sightseeing은 '퍼 사잇씨잉', staying의 /t/는 Flap-T로 '스테이잉'. ten days는 '텐데이즈'."},{"id":"airport-10","cat":"airport","sit":"체크인","diff":"실전","en":"Could I get an aisle seat near the front?","kr":"앞쪽 통로 좌석을 받을 수 있을까요?","tip":"aisle은 s가 묵음으로 '아일', near the front는 '니어더 프런트'로 /r/을 또렷하게."},{"id":"airport-11","cat":"airport","sit":"수하물","diff":"실전","en":"My suitcase weighs twenty-three kilos.","kr":"제 캐리어가 23킬로입니다.","tip":"suitcase는 '수트케이스', weighs의 /z/는 울림 있게, twenty-three는 t를 약하게 '트웬니 쓰리'."},{"id":"airport-12","cat":"airport","sit":"탑승/환승","diff":"실전","en":"Is my connecting flight on time?","kr":"환승 항공편 정시인가요?","tip":"connecting은 /t/를 Flap-T로 '커네딩'에 가깝게, on time은 '온타임'으로 붙여요."},{"id":"airport-13","cat":"airport","sit":"체크인","diff":"실전","en":"I'd prefer an exit row seat if it's available.","kr":"가능하면 비상구 좌석으로 부탁해요.","tip":"exit은 '엑시트'보다 '에그짓'에 가깝게, available은 '어베일러블'로 약한 i를 빠르게."},{"id":"airport-14","cat":"airport","sit":"체크인","diff":"실전","en":"We're traveling with a child. Do we get priority boarding?","kr":"아이와 함께 여행하는데 우선 탑승 되나요?","tip":"traveling은 '트래블링'으로 /v/를 살짝 물고, child의 /tʃ/와 /d/를 또렷하게. Do we는 '두위'로 붙여요."},{"id":"airport-15","cat":"airport","sit":"보안검색","diff":"실전","en":"Do I need to take my laptop out at security?","kr":"보안검색 때 노트북을 꺼내야 하나요?","tip":"take my는 '테이크마이', laptop의 /p/는 거의 닫지 않고 '랩탑', out at은 '아웃앳'으로 Flap-T."},{"id":"airport-16","cat":"airport","sit":"수하물","diff":"실전","en":"Could you tell me where baggage claim is?","kr":"수하물 찾는 곳이 어디인지 알려 주시겠어요?","tip":"baggage는 '배기지'로 두 번째 /g/가 약하게, claim은 /kl/을 한 덩어리로 '클레임'."},{"id":"airport-17","cat":"airport","sit":"탑승/환승","diff":"돌발상황","en":"My flight's delayed. Could you tell me the new departure time?","kr":"비행기가 지연됐는데 새 출발 시간 알려 주실래요?","tip":"flight's delayed는 '플라잇츠 디레이드'로 /ts/와 d 연결, departure는 /tʃ/를 '처'로 또렷하게."},{"id":"airport-18","cat":"airport","sit":"체크인","diff":"돌발상황","en":"I lost my boarding pass. Can I get a new one printed?","kr":"탑승권을 잃어버렸는데 다시 발급받을 수 있나요?","tip":"lost my는 '로스마이'로 /t/를 거의 안 내고, printed는 /t/를 Flap-T로 '프린이드'처럼."},{"id":"airport-19","cat":"airport","sit":"수하물","diff":"돌발상황","en":"My luggage didn't arrive. Where do I file a claim?","kr":"짐이 도착하지 않았어요. 어디서 신고하나요?","tip":"didn't arrive는 '디든 어라이브'로 /t/를 약하게, file a claim은 '파일러 클레임'으로 연음."},{"id":"airport-20","cat":"airport","sit":"보안검색","diff":"돌발상황","en":"I think I left my phone at the security checkpoint.","kr":"보안검색대에 휴대폰을 두고 온 것 같아요.","tip":"left my는 '레프마이', security는 '서큐러티'에 가깝게, checkpoint는 /tʃ/를 두 번 살려요."},{"id":"airport-21","cat":"airport","sit":"출입국 심사","diff":"돌발상황","en":"My passport is expiring soon. Is that a problem?","kr":"여권 만료가 곧 되는데 문제가 될까요?","tip":"expiring은 '익스파이어링'으로 /ks/를 살리고, Is that a는 '이즈댄너'처럼 붙여요."},{"id":"airport-22","cat":"airport","sit":"탑승/환승","diff":"돌발상황","en":"I missed my connecting flight because of the delay.","kr":"지연 때문에 환승편을 놓쳤어요.","tip":"missed my는 '미스마이', because of는 '비코저브'로 of를 약하게. flight because는 /t/와 /b/ 사이를 잠깐 끊어요."},{"id":"airport-23","cat":"airport","sit":"탑승/환승","diff":"돌발상황","en":"Could I change to the next available flight?","kr":"다음 항공편으로 바꿀 수 있을까요?","tip":"change to는 '체인지투'로 /dʒ/와 /t/, next available은 '넥스터베일러블'로 /t/가 연음돼요."},{"id":"airport-24","cat":"airport","sit":"수하물","diff":"돌발상황","en":"Someone took my bag by mistake. Can you check the cameras?","kr":"누군가 제 가방을 잘못 가져갔어요. 카메라 확인 가능할까요?","tip":"by mistake는 '바이 미스테익', check the는 '체크더'로 /k/를 잠깐 잡아 주세요. Someone은 '썸원'."},{"id":"hotel-01","cat":"hotel","sit":"체크인/체크아웃","diff":"기초","en":"I have a reservation under the name Park.","kr":"박이라는 이름으로 예약했어요.","tip":"reservation은 '레저베이션'으로 /z/ 소리를 살리고, under the는 '언더더'로 빠르게."},{"id":"hotel-02","cat":"hotel","sit":"체크인/체크아웃","diff":"기초","en":"What time is check-out?","kr":"체크아웃은 몇 시예요?","tip":"check-out은 '체카웃'으로 /k/와 /aʊ/를 잇고, time is는 '타이미즈'."},{"id":"hotel-03","cat":"hotel","sit":"객실 요청","diff":"기초","en":"Could I have a wake-up call at seven?","kr":"7시에 모닝콜 해 주시겠어요?","tip":"wake-up은 '웨이컵', call at은 '콜랫'으로 연음하고 at은 약하게."},{"id":"hotel-04","cat":"hotel","sit":"시설/조식","diff":"기초","en":"Is breakfast included?","kr":"조식 포함인가요?","tip":"breakfast는 '브렉퍼스트'로 /k/를 거의 안 내고, included는 '인클루디드'."},{"id":"hotel-05","cat":"hotel","sit":"시설/조식","diff":"기초","en":"Could I get the Wi-Fi password?","kr":"와이파이 비밀번호 좀 알려 주시겠어요?","tip":"password는 '패스워드'로 /s/와 /w/, get the는 '겟더'로 /t/를 약하게."},{"id":"hotel-06","cat":"hotel","sit":"시설/조식","diff":"기초","en":"Where is the elevator?","kr":"엘리베이터가 어디예요?","tip":"elevator는 '엘러베이터'로 첫 음절을 약하게, Where is the는 '웨어리즈더'."},{"id":"hotel-07","cat":"hotel","sit":"체크인/체크아웃","diff":"기초","en":"Can I leave my luggage here?","kr":"여기 짐 좀 맡길 수 있을까요?","tip":"leave my는 '리브마이', luggage는 '러기지'로 첫 음절 강세."},{"id":"hotel-08","cat":"hotel","sit":"객실 요청","diff":"기초","en":"Could you call a taxi for me?","kr":"택시 좀 불러 주시겠어요?","tip":"call a는 '콜러'로 연음, taxi for me는 '택시퍼미'로 for를 약하게."},{"id":"hotel-09","cat":"hotel","sit":"체크인/체크아웃","diff":"실전","en":"Would it be possible to get a late check-out?","kr":"레이트 체크아웃 가능할까요?","tip":"Would it은 '우딧'으로 Flap-T, possible은 '파서블'로 /s/를 두 번 약하게."},{"id":"hotel-10","cat":"hotel","sit":"객실 요청","diff":"실전","en":"Could we get a room away from the street?","kr":"거리에서 먼 방으로 부탁해요.","tip":"get a는 '게러'로 Flap-T, away from은 '어웨이프럼'으로 붙여요."},{"id":"hotel-11","cat":"hotel","sit":"시설/조식","diff":"실전","en":"Is there a gym or a pool in the hotel?","kr":"호텔에 헬스장이나 수영장 있나요?","tip":"Is there a는 '이즈데러'처럼 붙고, pool의 /uː/는 길게."},{"id":"hotel-12","cat":"hotel","sit":"객실 요청","diff":"실전","en":"Could I get an extra pillow and blanket sent up?","kr":"베개와 담요 하나 더 올려 주실 수 있나요?","tip":"extra는 '엑스트라'로 /k/와 /str/, blanket은 '블랭킷'으로 /æ/를 벌려요."},{"id":"hotel-13","cat":"hotel","sit":"시설/조식","diff":"실전","en":"Do you have a shuttle to the airport?","kr":"공항 가는 셔틀 있나요?","tip":"shuttle은 Flap-T로 '셔러'에 가깝게, to the는 '투더'로 빠르게."},{"id":"hotel-14","cat":"hotel","sit":"예약/결제","diff":"실전","en":"I'd like to extend my stay by two nights.","kr":"이틀 더 연장하고 싶어요.","tip":"extend는 '익스텐드', stay by는 '스테이바이'로 연결, nights의 /ts/를 살짝."},{"id":"hotel-15","cat":"hotel","sit":"체크인/체크아웃","diff":"실전","en":"Could you keep my bags after check-out?","kr":"체크아웃 후에도 짐 보관해 주실 수 있나요?","tip":"keep my는 '킵마이'로 /p/를 닫고, after는 '애프터'로 /f/를 입술로."},{"id":"hotel-16","cat":"hotel","sit":"객실 문제","diff":"실전","en":"The air conditioning in my room isn't working.","kr":"방 에어컨이 작동을 안 해요.","tip":"conditioning은 '컨디셔닝'으로 /ʃ/를 살리고, room isn't는 '룸이즌'으로 붙여요."},{"id":"hotel-17","cat":"hotel","sit":"객실 문제","diff":"돌발상황","en":"Could I change rooms? Mine is really noisy.","kr":"방을 바꿀 수 있을까요? 제 방이 너무 시끄러워요.","tip":"change rooms는 '체인지 룸즈'로 /dʒ/와 /r/, really는 '릴리'에 가깝게 빠르게."},{"id":"hotel-18","cat":"hotel","sit":"객실 문제","diff":"돌발상황","en":"The key card keeps locking me out of my room.","kr":"카드키로 방이 자꾸 안 열려요.","tip":"keeps locking은 /ps/와 /l/로 이어지고, out of는 '아우러브'처럼 Flap-T와 /v/로 붙어요."},{"id":"hotel-19","cat":"hotel","sit":"객실 문제","diff":"돌발상황","en":"There's a leak under the sink in the bathroom.","kr":"욕실 세면대 아래에서 물이 새요.","tip":"There's a는 '데어저', under the는 '언더더'로 빠르게, sink의 /sɪŋk/를 짧게."},{"id":"hotel-20","cat":"hotel","sit":"예약/결제","diff":"돌발상황","en":"I was charged twice on my credit card.","kr":"신용카드가 이중 청구됐어요.","tip":"charged twice는 '차지드 트와이스', on my는 '온마이'로 붙여요."},{"id":"hotel-21","cat":"hotel","sit":"객실 문제","diff":"돌발상황","en":"The room smells like smoke, and I booked a non-smoking room.","kr":"방에서 담배 냄새가 나는데 금연방으로 예약했어요.","tip":"smells like는 '스멜즈라이크'로 /z/와 /l/, non-smoking은 '난스모킹'으로 첫 음절 강세."},{"id":"hotel-22","cat":"hotel","sit":"객실 문제","diff":"돌발상황","en":"Sorry, the hot water isn't coming out.","kr":"죄송한데 온수가 안 나와요.","tip":"hot water는 Flap-T로 '하워러'처럼, isn't coming은 '이즌커밍'으로 /t/를 거의 안 내요."},{"id":"hotel-23","cat":"hotel","sit":"객실 문제","diff":"돌발상황","en":"Someone knocked on my door and ran away.","kr":"누가 문을 두드리고 도망갔어요.","tip":"knocked on은 '낙트온'으로 /t/가 약하게, ran away는 '랜어웨이'로 연결."},{"id":"hotel-24","cat":"hotel","sit":"예약/결제","diff":"돌발상황","en":"Could you hold my reservation? My flight got delayed.","kr":"예약을 잡아 둘 수 있나요? 비행기가 지연됐어요.","tip":"hold my는 '홀드마이', got delayed는 Flap-T로 '갇 디레이드', reservation은 '레저베이션'."},{"id":"shopping-01","cat":"shopping","sit":"옷 매장","diff":"기초","en":"How much is this shirt?","kr":"이 셔츠 얼마예요?","tip":"How much is는 '하우머치즈'로 붙이고, shirt의 /ɜːr/는 혀를 뒤로 말아요."},{"id":"shopping-02","cat":"shopping","sit":"사이즈/재고","diff":"기초","en":"Do you have this in a medium?","kr":"이거 미디엄 사이즈 있나요?","tip":"Do you have는 '디유해브'로 붙이고, medium은 '미디엄'으로 /d/를 부드럽게."},{"id":"shopping-03","cat":"shopping","sit":"옷 매장","diff":"기초","en":"Can I try this on?","kr":"이거 입어 봐도 되나요?","tip":"try this는 '트라이딧'에 가깝게 /t/를 약하게, try on은 '트라이 온'."},{"id":"shopping-04","cat":"shopping","sit":"옷 매장","diff":"기초","en":"Where is the fitting room?","kr":"피팅룸이 어디예요?","tip":"fitting room은 Flap-T로 '피링 룸', room의 /r/을 살려요."},{"id":"shopping-05","cat":"shopping","sit":"계산/결제","diff":"기초","en":"I'll take this one.","kr":"이걸로 할게요.","tip":"take this는 '테익디스'로 /k/와 /ð/, one은 /w/로 입술을 동그랗게."},{"id":"shopping-06","cat":"shopping","sit":"계산/결제","diff":"기초","en":"Do you take credit cards?","kr":"카드 결제 되나요?","tip":"take credit은 '테이크 크레딧'으로 /k/와 /kr/, credit의 /t/는 Flap-T로 '크레딧'."},{"id":"shopping-07","cat":"shopping","sit":"계산/결제","diff":"기초","en":"Is this on sale?","kr":"이거 할인 중인가요?","tip":"on sale은 '온 셀'로 붙이고, sale의 /eɪ/를 길게 끌어요."},{"id":"shopping-08","cat":"shopping","sit":"계산/결제","diff":"기초","en":"Can I get a receipt, please?","kr":"영수증 주시겠어요?","tip":"receipt은 p가 묵음으로 '리씨트', get a는 '게러'로 Flap-T."},{"id":"shopping-09","cat":"shopping","sit":"사이즈/재고","diff":"실전","en":"Do you have this in a larger size?","kr":"이거 더 큰 사이즈 있나요?","tip":"larger는 '라저'로 /r/을 또렷하게, size의 /aɪ/를 길게."},{"id":"shopping-10","cat":"shopping","sit":"사이즈/재고","diff":"실전","en":"Is this available in another color?","kr":"다른 색상으로 있나요?","tip":"available은 '어베일러블', another는 '어너더'로 /ð/ 소리를 살짝."},{"id":"shopping-11","cat":"shopping","sit":"마트/식료품","diff":"실전","en":"Could you tell me where the dairy section is?","kr":"유제품 코너가 어디인지 알려 주시겠어요?","tip":"dairy는 '데어리'로 /r/을 말고, section은 '섹션'으로 /ʃ/."},{"id":"shopping-12","cat":"shopping","sit":"계산/결제","diff":"실전","en":"Could I get this gift-wrapped, please?","kr":"선물 포장 해 주시겠어요?","tip":"gift-wrapped는 '기프트랩트'로 /ft/와 /r/, wrapped의 w는 묵음."},{"id":"shopping-13","cat":"shopping","sit":"교환/환불","diff":"실전","en":"What's your return policy?","kr":"반품 규정이 어떻게 되나요?","tip":"return은 '리턴'으로 /r/을 두 번 살리고, policy는 '팔러시'에 가깝게."},{"id":"shopping-14","cat":"shopping","sit":"사이즈/재고","diff":"실전","en":"Could you check if you have it in stock in another store?","kr":"다른 매장 재고가 있는지 확인해 주실 수 있나요?","tip":"check if는 '체키프'로 붙고, have it은 '해빗'으로 연음해요."},{"id":"shopping-15","cat":"shopping","sit":"마트/식료품","diff":"실전","en":"Excuse me, which aisle has the pasta?","kr":"저기요, 파스타는 어느 코너에 있나요?","tip":"Excuse me는 '익스큐즈미', which aisle은 '위차일'로 /tʃ/와 /aɪ/, pasta는 '파스타'로 /æ/."},{"id":"shopping-16","cat":"shopping","sit":"계산/결제","diff":"실전","en":"Could I pay in two installments?","kr":"두 번에 나눠 결제할 수 있을까요?","tip":"pay in은 '페이인', installments는 '인스톨먼츠'로 /t/를 약하게."},{"id":"shopping-17","cat":"shopping","sit":"교환/환불","diff":"돌발상황","en":"This is the wrong size. Could I exchange it for a bigger one?","kr":"사이즈가 안 맞아요. 큰 걸로 교환할 수 있을까요?","tip":"wrong은 w 묵음으로 '롱', exchange it은 '익스체인지잇'으로 붙여요."},{"id":"shopping-18","cat":"shopping","sit":"교환/환불","diff":"돌발상황","en":"I'd like to return this. I have the receipt.","kr":"이거 반품하고 싶어요. 영수증 있어요.","tip":"return this는 '리턴디스', have the는 '해브더'로 /v/를 약하게."},{"id":"shopping-19","cat":"shopping","sit":"교환/환불","diff":"돌발상황","en":"The zipper broke the first time I wore it.","kr":"한 번 입었는데 지퍼가 고장 났어요.","tip":"zipper는 '지퍼', broke the는 '브로크더', wore it은 '워릿'으로 Flap-T."},{"id":"shopping-20","cat":"shopping","sit":"교환/환불","diff":"돌발상황","en":"It's defective. Can I get a refund?","kr":"불량이에요. 환불받을 수 있을까요?","tip":"defective는 '디펙티브', get a refund는 '게러 리펀드'로 연음해요."},{"id":"shopping-21","cat":"shopping","sit":"계산/결제","diff":"돌발상황","en":"I was charged the wrong price at the register.","kr":"계산대에서 가격이 잘못 찍혔어요.","tip":"charged the는 '차지드더', wrong은 '롱', register는 '레지스터'로 두 번째 /t/를 Flap-T."},{"id":"shopping-22","cat":"shopping","sit":"마트/식료품","diff":"돌발상황","en":"Could you weigh these vegetables for me?","kr":"이 채소들 무게 좀 재 주시겠어요?","tip":"weigh는 gh 묵음으로 '웨이', these vegetables는 '디즈 베지터블즈'로 /ð/와 /dʒ/, for me는 '퍼미'."},{"id":"shopping-23","cat":"shopping","sit":"교환/환불","diff":"돌발상황","en":"I bought this yesterday, but it's missing a button.","kr":"어제 샀는데 단추가 하나 없어요.","tip":"bought this는 '보트디스'로 /t/와 /ð/, missing a는 '미싱어', button은 Flap-T로 '버든'."},{"id":"shopping-24","cat":"shopping","sit":"계산/결제","diff":"돌발상황","en":"My card was declined. Is there an ATM nearby?","kr":"카드가 승인 안 됐어요. 근처에 ATM 있나요?","tip":"declined는 '디클라인드', Is there an은 '이즈데런', ATM은 '에이-티-엠'으로 한 글자씩."},{"id":"taxi-01","cat":"taxi","sit":"택시 이용","diff":"기초","en":"Could you take me to this address?","kr":"이 주소로 가 주세요.","tip":"take me는 '테익미', to this는 '투디스'로 /t/와 /ð/, address는 '애드레스'에 가깝게."},{"id":"taxi-02","cat":"taxi","sit":"요금/결제","diff":"기초","en":"How much is it to the airport?","kr":"공항까지 얼마예요?","tip":"much is it은 '머치짓'으로 연음, to the는 '투더'로 빠르게."},{"id":"taxi-03","cat":"taxi","sit":"목적지/경로","diff":"기초","en":"How long does it take?","kr":"얼마나 걸려요?","tip":"does it은 '더짓'으로 붙고, take의 /eɪ/를 길게."},{"id":"taxi-04","cat":"taxi","sit":"목적지/경로","diff":"기초","en":"Please stop here.","kr":"여기서 세워 주세요.","tip":"stop here는 '스탑 히어'로 /p/를 살짝 닫고, here의 /h/를 숨을 흘려."},{"id":"taxi-05","cat":"taxi","sit":"버스/지하철","diff":"기초","en":"Which bus goes downtown?","kr":"시내로 가는 버스가 뭔가요?","tip":"bus goes는 '버스고우즈'로 /s/와 /g/, downtown은 /t/를 길게 꾹 눌러 '다운타운'."},{"id":"taxi-06","cat":"taxi","sit":"길 묻기","diff":"기초","en":"How do I get to the station?","kr":"역에 어떻게 가나요?","tip":"get to는 Flap-T로 '게루', station은 '스테이션'으로 /ʃ/."},{"id":"taxi-07","cat":"taxi","sit":"요금/결제","diff":"기초","en":"Can you turn on the meter?","kr":"미터기 켜 주시겠어요?","tip":"turn on은 '턴온'으로 /n/를 이어, meter는 Flap-T로 '미터'."},{"id":"taxi-08","cat":"taxi","sit":"택시 이용","diff":"기초","en":"Where can I catch a cab?","kr":"택시 어디서 잡나요?","tip":"catch a는 '캐처'로 Flap-T, cab의 /æ/를 벌려요."},{"id":"taxi-09","cat":"taxi","sit":"목적지/경로","diff":"실전","en":"Could you go by the highway? I'm in a hurry.","kr":"고속도로로 가 주시겠어요? 급해요.","tip":"by the는 '바이더', I'm in a는 '아임 인너'로 붙여요. hurry는 '허리'."},{"id":"taxi-10","cat":"taxi","sit":"목적지/경로","diff":"실전","en":"Can you drop me off at the corner?","kr":"모퉁이에서 내려 주시겠어요?","tip":"drop me off는 '드랍미오프'로 /p/와 /m/, corner의 /r/을 또렷하게."},{"id":"taxi-11","cat":"taxi","sit":"요금/결제","diff":"실전","en":"Could you keep the change?","kr":"거스름돈은 가지세요.","tip":"keep the는 '킵더', change의 /eɪ/를 길게."},{"id":"taxi-12","cat":"taxi","sit":"버스/지하철","diff":"실전","en":"Does this bus stop at Central Station?","kr":"이 버스 센트럴역에 서나요?","tip":"stop at은 '스타팻'으로 Flap-T, Central은 '센트럴'로 /r/을 말아요."},{"id":"taxi-13","cat":"taxi","sit":"버스/지하철","diff":"실전","en":"How many stops until I get off?","kr":"몇 정류장 남았나요?","tip":"get off는 '게러프'로 Flap-T, stops until은 '스탑스언틸'로 /s/와 /ə/."},{"id":"taxi-14","cat":"taxi","sit":"버스/지하철","diff":"실전","en":"Which line should I take to the museum?","kr":"박물관에 가려면 몇 호선 타야 하나요?","tip":"take to the는 '테익투더', museum은 '뮤지엄'으로 /z/."},{"id":"taxi-15","cat":"taxi","sit":"요금/결제","diff":"실전","en":"Could you give me a receipt for the fare?","kr":"요금 영수증 주시겠어요?","tip":"receipt은 '리씨트', for the는 '퍼더'로 빠르게."},{"id":"taxi-16","cat":"taxi","sit":"버스/지하철","diff":"실전","en":"Do you take the transit card?","kr":"교통카드 받으시나요?","tip":"take the는 '테익더', transit은 '트랜짓'으로 /æ/."},{"id":"taxi-17","cat":"taxi","sit":"목적지/경로","diff":"돌발상황","en":"Could you slow down a little? I get carsick.","kr":"조금만 천천히 가 주시겠어요? 차멀미가 나요.","tip":"slow down은 '슬로우다운'으로 /w/와 /d/, carsick은 '카식'으로 /k/를 살짝."},{"id":"taxi-18","cat":"taxi","sit":"목적지/경로","diff":"돌발상황","en":"I think we're going the wrong way.","kr":"길을 잘못 간 것 같아요.","tip":"going the는 '고잉더', wrong은 w 묵음으로 '롱'."},{"id":"taxi-19","cat":"taxi","sit":"요금/결제","diff":"돌발상황","en":"The meter seems to be running too fast.","kr":"미터기가 너무 빨리 올라가는 것 같아요.","tip":"running too는 '러닝투', too fast는 /uː/를 길게."},{"id":"taxi-20","cat":"taxi","sit":"길 묻기","diff":"돌발상황","en":"Excuse me, I think I'm on the wrong bus. Does this go to the airport?","kr":"저기요, 버스를 잘못 탄 것 같아요. 이거 공항 가나요?","tip":"on the wrong bus는 '온더 롱 버스'로 wrong의 w 묵음, Does this go는 '더스디스고'로 붙여요."},{"id":"taxi-21","cat":"taxi","sit":"목적지/경로","diff":"돌발상황","en":"Could you pull over here? I need to get out.","kr":"여기 세워 주시겠어요? 내려야 해요.","tip":"pull over는 '풀오버'로 /l/을 울리고, get out은 '게라웃'으로 Flap-T."},{"id":"taxi-22","cat":"taxi","sit":"버스/지하철","diff":"돌발상황","en":"I missed my stop. Could you let me off at the next one?","kr":"정류장을 지나쳤어요. 다음에 내려 주시겠어요?","tip":"missed my는 '미스마이', let me off는 '레미오프'로 /t/와 /m/."},{"id":"taxi-23","cat":"taxi","sit":"요금/결제","diff":"돌발상황","en":"The card reader isn't working. Do you have another machine?","kr":"카드 단말기가 안 되는데 다른 기계 있나요?","tip":"reader는 Flap-T로 '리더', isn't working은 '이즌워킹'."},{"id":"taxi-24","cat":"taxi","sit":"택시 이용","diff":"돌발상황","en":"I left my umbrella in the back seat. Could you check?","kr":"뒷좌석에 우산을 두고 내렸어요. 확인해 주시겠어요?","tip":"in the는 '인더', back seat는 '백 씻'으로 /k/와 /s/, umbrella는 '엄브렐러'."},{"id":"medical-01","cat":"medical","sit":"접수/증상","diff":"기초","en":"I'd like to see a doctor.","kr":"진료받고 싶어요.","tip":"like to는 '라이크투'로 /k/를 약하게, doctor는 Flap-T로 '닥터'."},{"id":"medical-02","cat":"medical","sit":"접수/증상","diff":"기초","en":"I have a headache.","kr":"머리가 아파요.","tip":"headache는 '헤데익'으로 /t/가 거의 안 들려요."},{"id":"medical-03","cat":"medical","sit":"접수/증상","diff":"기초","en":"I have a fever.","kr":"열이 나요.","tip":"fever는 '피버'로 /v/를 윗니와 아랫입술로 울려요."},{"id":"medical-04","cat":"medical","sit":"약국","diff":"기초","en":"Where is the pharmacy?","kr":"약국이 어디예요?","tip":"pharmacy는 '팜어시'로 /m/에서 바로 /ə/로 넘어가요."},{"id":"medical-05","cat":"medical","sit":"약국","diff":"기초","en":"I need some painkillers.","kr":"진통제가 필요해요.","tip":"painkillers는 '페인킬러즈'로 /n/와 /k/, 복수 /z/를 살려요."},{"id":"medical-06","cat":"medical","sit":"접수/증상","diff":"기초","en":"I'm allergic to penicillin.","kr":"페니실린 알레르기가 있어요.","tip":"allergic to는 '얼러직투', penicillin은 '페니실린'으로 강세를 '실'에."},{"id":"medical-07","cat":"medical","sit":"약국","diff":"기초","en":"How often should I take this medicine?","kr":"이 약을 얼마나 자주 먹어야 하나요?","tip":"often은 t를 묵음으로 '오픈', medicine은 '메디슨'에 가깝게."},{"id":"medical-08","cat":"medical","sit":"예약/보험","diff":"기초","en":"I have insurance.","kr":"보험이 있어요.","tip":"insurance는 '인슈어런스'로 /ʃ/를 살려요."},{"id":"medical-09","cat":"medical","sit":"접수/증상","diff":"실전","en":"I've had a sore throat for three days.","kr":"사흘째 목이 아파요.","tip":"sore throat는 '소어 쓰로우트'로 /θ/를 혀끝으로, for three는 '퍼 쓰리'."},{"id":"medical-10","cat":"medical","sit":"접수/증상","diff":"실전","en":"I've been coughing and I feel short of breath.","kr":"기침이 나고 숨이 차요.","tip":"coughing은 '코핑'으로 /ɡ/가 거의 안 들려요, short of는 '쇼러브'로 Flap-T."},{"id":"medical-11","cat":"medical","sit":"진료 설명","diff":"실전","en":"Could you check my blood pressure?","kr":"혈압 좀 재 주시겠어요?","tip":"blood pressure는 '블러드 프레셔'로 /ʌ/, pressure는 '프레셔'."},{"id":"medical-12","cat":"medical","sit":"약국","diff":"실전","en":"Is this medicine to be taken before or after meals?","kr":"이 약은 식전인가요 식후인가요?","tip":"taken은 '테이큰', before or는 '비포어'로 /r/을 살짝."},{"id":"medical-13","cat":"medical","sit":"약국","diff":"실전","en":"I'd like a refill for my prescription.","kr":"처방전 리필 받고 싶어요.","tip":"prescription은 '프리스크립션'으로 /skr/을 한 덩어리로."},{"id":"medical-14","cat":"medical","sit":"예약/보험","diff":"실전","en":"Do I need an appointment, or can I walk in?","kr":"예약해야 하나요, 아니면 바로 진료되나요?","tip":"appointment는 '어포인트먼트'로 /t/를 거의 안 내고, walk in은 '워킨'으로 붙여요."},{"id":"medical-15","cat":"medical","sit":"진료 설명","diff":"실전","en":"Could you explain the side effects?","kr":"부작용을 설명해 주시겠어요?","tip":"side effects는 '사이디펙츠'로 /d/와 /ɪ/, effects의 /f/를 살려요."},{"id":"medical-16","cat":"medical","sit":"접수/증상","diff":"실전","en":"My child has a rash and a mild fever.","kr":"아이에게 발진과 미열이 있어요.","tip":"rash는 '래시', and a는 '앤너'로 붙이고 mild fever는 '마일드 피버'."},{"id":"medical-17","cat":"medical","sit":"응급/통증","diff":"돌발상황","en":"I have a sharp pain in my lower right side.","kr":"오른쪽 아랫배에 찌르는 듯한 통증이 있어요.","tip":"sharp pain은 '샤프 페인'으로 /p/를 닫고, lower는 '로어'로 /l/을 살려요."},{"id":"medical-18","cat":"medical","sit":"응급/통증","diff":"돌발상황","en":"I'm having trouble breathing. I need help now.","kr":"숨쉬기가 힘들어요. 지금 도움이 필요해요.","tip":"trouble breathing은 '트러블 브리딩'으로 /l/와 /b/, breathing의 /θ/를 혀끝으로."},{"id":"medical-19","cat":"medical","sit":"응급/통증","diff":"돌발상황","en":"My father just collapsed. Please call an ambulance.","kr":"아버지가 쓰러지셨어요. 구급차 불러 주세요.","tip":"collapsed는 '컬랩스트', call an은 '콜런', ambulance는 '앰뷸런스'."},{"id":"medical-20","cat":"medical","sit":"응급/통증","diff":"돌발상황","en":"I think I'm having an allergic reaction.","kr":"알레르기 반응인 것 같아요.","tip":"allergic reaction은 '얼러직 리액션'으로 /k/와 /r/, having an은 '해빙언'."},{"id":"medical-21","cat":"medical","sit":"응급/통증","diff":"돌발상황","en":"I accidentally took the wrong dose of my medication.","kr":"약을 실수로 잘못 먹었어요.","tip":"accidentally는 '액시덴틀리'로 /t/를 약하게, wrong은 '롱', dose는 /oʊ/로 길게."},{"id":"medical-22","cat":"medical","sit":"응급/통증","diff":"돌발상황","en":"The cut won't stop bleeding.","kr":"상처에서 피가 멈추지 않아요.","tip":"won't stop은 '원스탑'으로 /t/와 /s/, bleeding은 '블리딩'."},{"id":"medical-23","cat":"medical","sit":"응급/통증","diff":"돌발상황","en":"I've been dizzy and nauseous since this morning.","kr":"아침부터 어지럽고 메스꺼워요.","tip":"dizzy는 '디지', nauseous는 '노셔스'로 /ʃ/, since this는 '신스디스'."},{"id":"medical-24","cat":"medical","sit":"예약/보험","diff":"돌발상황","en":"Is this covered by my insurance?","kr":"이거 제 보험으로 커버되나요?","tip":"covered by는 '커버드바이', insurance는 '인슈어런스'로 /ʃ/."},{"id":"tour-01","cat":"tour","sit":"티켓 구매","diff":"기초","en":"Two tickets, please.","kr":"표 두 장 주세요.","tip":"tickets은 Flap-T로 '티킷스', two의 /uː/를 길게."},{"id":"tour-02","cat":"tour","sit":"티켓 구매","diff":"기초","en":"How much is admission?","kr":"입장료가 얼마예요?","tip":"admission은 '어드미션'으로 /ʃ/, much is는 '머치즈'."},{"id":"tour-03","cat":"tour","sit":"입장/안내","diff":"기초","en":"What time does it open?","kr":"몇 시에 문 열어요?","tip":"does it은 '더짓'으로 붙이고, open은 '오픈'으로 /oʊ/를 길게."},{"id":"tour-04","cat":"tour","sit":"티켓 구매","diff":"기초","en":"Is there a discount for students?","kr":"학생 할인 있나요?","tip":"discount는 '디스카운트'로 /s/와 /k/, for students는 '퍼 스튜던츠'."},{"id":"tour-05","cat":"tour","sit":"사진/요청","diff":"기초","en":"Can I take pictures here?","kr":"여기서 사진 찍어도 되나요?","tip":"take pictures는 '테익 픽처스'로 /k/와 /p/, pictures는 '픽처스'로 /tʃ/."},{"id":"tour-06","cat":"tour","sit":"입장/안내","diff":"기초","en":"Where is the entrance?","kr":"입구가 어디예요?","tip":"entrance는 '엔트런스'로 /tr/, Where is the는 '웨어리즈더'."},{"id":"tour-07","cat":"tour","sit":"입장/안내","diff":"기초","en":"Do you have an audio guide?","kr":"오디오 가이드 있나요?","tip":"audio는 '오디오'로 /d/, have an은 '해번'으로 붙여요."},{"id":"tour-08","cat":"tour","sit":"길/정보","diff":"기초","en":"What's the best way to get there?","kr":"거기 가는 제일 좋은 방법이 뭔가요?","tip":"What's the는 '왓츠더', get there는 /t/를 약하게 '게 데어'."},{"id":"tour-09","cat":"tour","sit":"티켓 구매","diff":"실전","en":"Does the ticket include the guided tour?","kr":"이 티켓에 가이드 투어 포함인가요?","tip":"include the는 '인클루드더', guided는 Flap-T로 '가이디드'."},{"id":"tour-10","cat":"tour","sit":"티켓 구매","diff":"실전","en":"Could we get a group discount for ten people?","kr":"열 명 단체 할인 받을 수 있을까요?","tip":"get a는 '게러', for ten은 /f/와 /t/로 '퍼 텐'."},{"id":"tour-11","cat":"tour","sit":"사진/요청","diff":"실전","en":"Could you take a picture of us?","kr":"저희 사진 좀 찍어 주시겠어요?","tip":"picture of는 '픽처러브'로 /r/와 /əv/, of us는 '어버스'에 가깝게."},{"id":"tour-12","cat":"tour","sit":"입장/안내","diff":"실전","en":"Is the museum open on national holidays?","kr":"국경일에도 박물관 여나요?","tip":"museum은 '뮤지엄', national은 '내셔널'로 /ʃ/, holidays는 '홀리데이즈'."},{"id":"tour-13","cat":"tour","sit":"투어 안내","diff":"실전","en":"Could you tell me the history of this building?","kr":"이 건물의 역사를 알려 주시겠어요?","tip":"history는 '히스터리'로 첫 음절 강세, building은 '빌딩'으로 /l/을 살려요."},{"id":"tour-14","cat":"tour","sit":"투어 안내","diff":"실전","en":"Is the tour guided in English?","kr":"투어가 영어로 진행되나요?","tip":"guided in은 '가이디딘'으로 Flap-T, English는 '잉글리시'로 /ŋ/와 /ɡ/."},{"id":"tour-15","cat":"tour","sit":"길/정보","diff":"실전","en":"Where can I get the best view of the city?","kr":"도시 전경이 제일 잘 보이는 곳이 어디예요?","tip":"get the는 '겟더', view는 '뷰'로 /v/, city는 Flap-T로 '시리'."},{"id":"tour-16","cat":"tour","sit":"투어 안내","diff":"실전","en":"How long does the tour last?","kr":"투어는 얼마나 걸려요?","tip":"tour last는 /t/를 거의 안 내고 '투어 래스트', last의 /æ/를 벌려요."},{"id":"tour-17","cat":"tour","sit":"티켓 구매","diff":"돌발상황","en":"I think I lost my ticket somewhere in the park.","kr":"공원 어딘가에서 표를 잃어버린 것 같아요.","tip":"lost my는 '로스마이', somewhere는 '썸웨어'로 /w/."},{"id":"tour-18","cat":"tour","sit":"티켓 구매","diff":"돌발상황","en":"The line is so long. Do you take online bookings?","kr":"줄이 너무 길어요. 온라인 예약 받나요?","tip":"line is는 '라인이즈', bookings는 '북킹스'로 /bʊk/."},{"id":"tour-19","cat":"tour","sit":"입장/안내","diff":"돌발상황","en":"Could we skip the line with a priority pass?","kr":"우선 패스로 줄을 건너뛸 수 있나요?","tip":"skip the는 '스킵더'로 /p/를 닫고, priority는 '프라이오러티'로 /r/을 굴려요."},{"id":"tour-20","cat":"tour","sit":"투어 안내","diff":"돌발상황","en":"It's raining. Is the outdoor tour still running?","kr":"비가 오는데 야외 투어 계속 하나요?","tip":"raining은 '레이닝', outdoor는 '아웃도어'로 /t/를 약하게, still running은 '스틸 러닝'."},{"id":"tour-21","cat":"tour","sit":"티켓 구매","diff":"돌발상황","en":"The ticket machine won't take my card. Is there another one?","kr":"발권기가 제 카드를 안 받아요. 다른 기계 있나요?","tip":"won't take는 '원테익', another one은 '어너더 원'."},{"id":"tour-22","cat":"tour","sit":"길/정보","diff":"돌발상황","en":"Could you take us to the exit? We're a bit lost.","kr":"출구로 안내해 주시겠어요? 길을 잃었어요.","tip":"take us는 '테이커스'로 연음, lost의 /ɔ/와 /st/를 또렷하게."},{"id":"tour-23","cat":"tour","sit":"티켓 구매","diff":"돌발상황","en":"I booked tickets for tomorrow by mistake. Can I change the date?","kr":"실수로 내일 표를 예약했어요. 날짜를 바꿀 수 있을까요?","tip":"booked tickets은 /t/가 겹쳐 '북티킷스', change the date는 '체인지더 데이트'."},{"id":"tour-24","cat":"tour","sit":"사진/요청","diff":"돌발상황","en":"Excuse me, could you take one more picture with the whole building in it?","kr":"건물 전체가 나오게 한 장 더 찍어 주시겠어요?","tip":"with the는 '위드더', whole은 w 묵음으로 '홀', building은 '빌딩'으로 /l/을 살려요."},{"id":"business-01","cat":"business","sit":"인사/소개","diff":"기초","en":"Nice to meet you. Here's my card.","kr":"만나서 반갑습니다. 제 명함입니다.","tip":"Nice to는 '나이스투'로 /s/와 /t/, meet you는 '미츄'로 붙여요."},{"id":"business-02","cat":"business","sit":"회의 진행","diff":"기초","en":"Let's get started.","kr":"시작하시죠.","tip":"Let's get은 /ts/와 /g/로 '레츠겟', started는 Flap-T로 '스타리드'."},{"id":"business-03","cat":"business","sit":"일정/약속","diff":"기초","en":"Could we schedule a meeting for next week?","kr":"다음 주에 미팅 일정 잡을 수 있을까요?","tip":"schedule은 '스케줄'로 /sk/, for next는 '퍼 넥스트'."},{"id":"business-04","cat":"business","sit":"일정/약속","diff":"기초","en":"I'm sorry I'm late.","kr":"늦어서 죄송합니다.","tip":"I'm sorry는 '아임 쏘리'로 /s/를 길게, I'm late는 '아임 레이트'."},{"id":"business-05","cat":"business","sit":"회의 진행","diff":"기초","en":"Could you explain that again, please?","kr":"다시 한 번 설명해 주시겠어요?","tip":"explain that은 '익스플레인댓'으로 /n/와 /ð/, again은 '어게인'에 가깝게."},{"id":"business-06","cat":"business","sit":"회의 진행","diff":"기초","en":"That sounds good to me.","kr":"좋습니다.","tip":"sounds good은 '사운즈굿'으로 /z/와 /g/, to me는 '투미'로 빠르게."},{"id":"business-07","cat":"business","sit":"회의 진행","diff":"기초","en":"Can we take a short break?","kr":"잠깐 쉬어도 될까요?","tip":"take a는 '테이커', short break는 '쇼어트 브레익'으로 /t/와 /b/."},{"id":"business-08","cat":"business","sit":"인사/소개","diff":"기초","en":"Thank you for your time.","kr":"시간 내 주셔서 감사합니다.","tip":"for your는 '퍼유어'로 /r/와 /j/, time의 /aɪ/를 길게."},{"id":"business-09","cat":"business","sit":"인사/소개","diff":"실전","en":"I'd like to introduce myself. I'm the team leader from the Gimpo office.","kr":"자기소개를 하겠습니다. 김포 지사 팀장입니다.","tip":"introduce myself는 '인트러듀스 마이셀프'로 /s/와 /m/, office는 '오피스'로 /f/."},{"id":"business-10","cat":"business","sit":"회의 진행","diff":"실전","en":"Let me walk you through the key points.","kr":"핵심 내용을 설명드리겠습니다.","tip":"walk you는 '워큐'로 /k/와 /j/, through는 '쓰루'로 /θ/와 /r/."},{"id":"business-11","cat":"business","sit":"회의 진행","diff":"실전","en":"Could you go over the numbers one more time?","kr":"숫자를 한 번 더 검토해 주시겠어요?","tip":"go over는 '고우오버'로 /w/와 /o/, numbers는 '넘버즈'로 /ʌ/."},{"id":"business-12","cat":"business","sit":"전화/이메일","diff":"실전","en":"I'll follow up with you by email after the meeting.","kr":"미팅 후 이메일로 연락드리겠습니다.","tip":"follow up은 '팔로업'으로 /w/와 /ʌ/, email은 '이메일'로 첫 음절 강세."},{"id":"business-13","cat":"business","sit":"일정/약속","diff":"실전","en":"Could we push the meeting back to three o'clock?","kr":"미팅을 3시로 미룰 수 있을까요?","tip":"push the는 '푸시더', back to는 '백투', o'clock은 '어클락'."},{"id":"business-14","cat":"business","sit":"협의/요청","diff":"실전","en":"I'm afraid we'll need a little more time to decide.","kr":"결정하기에 조금 더 시간이 필요할 것 같습니다.","tip":"I'm afraid는 '아임 어프레이드', need a는 '니더'로 Flap-T."},{"id":"business-15","cat":"business","sit":"전화/이메일","diff":"실전","en":"Could you send me the proposal by Friday?","kr":"금요일까지 제안서 보내 주시겠어요?","tip":"proposal은 '프러포절', by Friday는 '바이 프라이데이'."},{"id":"business-16","cat":"business","sit":"회의 진행","diff":"실전","en":"Let's go over the agenda item by item.","kr":"안건을 하나씩 검토하시죠.","tip":"agenda는 '어젠다', item by item은 '아이템 바이 아이템'으로 /m/와 /b/."},{"id":"business-17","cat":"business","sit":"일정/약속","diff":"돌발상황","en":"I'm sorry, but I have to reschedule our meeting.","kr":"죄송하지만 미팅 일정을 변경해야 합니다.","tip":"reschedule은 '리스케줄', have to는 '해프투'로 /v/와 /t/."},{"id":"business-18","cat":"business","sit":"협의/요청","diff":"돌발상황","en":"There seems to be a misunderstanding. Let me clarify.","kr":"오해가 있는 것 같습니다. 제가 명확히 설명드리겠습니다.","tip":"misunderstanding은 '미선더스탠딩', clarify는 '클래러파이'."},{"id":"business-19","cat":"business","sit":"일정/약속","diff":"돌발상황","en":"We're running behind schedule. Could we cut this short?","kr":"일정이 지연되고 있어요. 짧게 마무리할 수 있을까요?","tip":"behind schedule은 '비하인드 스케줄', cut this는 '커디스'로 Flap-T."},{"id":"business-20","cat":"business","sit":"일정/약속","diff":"돌발상황","en":"I have a hard stop at noon, so I need to leave early.","kr":"12시에 꼭 나가야 해서 일찍 일어나야 합니다.","tip":"hard stop은 '하드 스탑', at noon은 '앳눈'으로 붙여요."},{"id":"business-21","cat":"business","sit":"전화/이메일","diff":"돌발상황","en":"Could you repeat that? The connection is a little bad.","kr":"다시 말씀해 주시겠어요? 연결이 좀 안 좋아서요.","tip":"repeat that은 '리핏댓', connection은 '커넥션'으로 /ʃ/."},{"id":"business-22","cat":"business","sit":"협의/요청","diff":"돌발상황","en":"I think there's a mistake in the invoice.","kr":"청구서에 오류가 있는 것 같아요.","tip":"There's a는 '데어저', invoice는 '인보이스'로 /v/."},{"id":"business-23","cat":"business","sit":"일정/약속","diff":"돌발상황","en":"Unfortunately, I have to cancel our appointment.","kr":"안타깝지만 약속을 취소해야 합니다.","tip":"unfortunately는 '언포처넛리'로 /tʃ/, cancel은 '캔슬'로 /s/."},{"id":"business-24","cat":"business","sit":"일정/약속","diff":"돌발상황","en":"Could we move the deadline to next Monday?","kr":"마감일을 다음 주 월요일로 옮길 수 있을까요?","tip":"move the는 '무브더', deadline은 '데드라인'으로 /d/와 /r/."},{"id":"emergency-01","cat":"emergency","sit":"긴급 전화","diff":"기초","en":"Help! Call 911!","kr":"도와주세요! 911에 신고해 주세요!","tip":"Call nine-one-one은 '콜 나인-원-원'으로 또렷하게, help의 /p/를 공기와 함께."},{"id":"emergency-02","cat":"emergency","sit":"긴급 전화","diff":"기초","en":"I need help, please.","kr":"도움이 필요해요.","tip":"need help는 '니드헬프'로 /d/와 /h/, help의 /h/를 숨으로 말해요."},{"id":"emergency-03","cat":"emergency","sit":"길 잃음","diff":"기초","en":"I'm lost. Can you help me?","kr":"길을 잃었어요. 도와주실 수 있나요?","tip":"I'm lost는 '아임 로스트'로 /st/를 또렷하게, help me는 '헬프미'."},{"id":"emergency-04","cat":"emergency","sit":"긴급 전화","diff":"기초","en":"Where is the nearest hospital?","kr":"가장 가까운 병원이 어디예요?","tip":"nearest는 '니어리스트'로 /r/을 말고, hospital은 '하스피틀'로 /p/를 공기와."},{"id":"emergency-05","cat":"emergency","sit":"긴급 전화","diff":"기초","en":"Please call the police.","kr":"경찰을 불러 주세요.","tip":"call the는 '콜더', police는 '펄리스'로 강세를 뒤에."},{"id":"emergency-06","cat":"emergency","sit":"분실/도난","diff":"기초","en":"I lost my wallet.","kr":"지갑을 잃어버렸어요.","tip":"lost my는 '로스마이'로 /t/를 거의 안 내고, wallet은 Flap-T로 '월렛'."},{"id":"emergency-07","cat":"emergency","sit":"전화 통화","diff":"기초","en":"Can I use your phone?","kr":"휴대폰 좀 빌릴 수 있을까요?","tip":"use your는 '유쥬어'로 /z/와 /j/, phone의 /oʊ/를 길게."},{"id":"emergency-08","cat":"emergency","sit":"전화 통화","diff":"기초","en":"I don't speak much English. Do you speak Korean?","kr":"영어를 잘 못해요. 한국어 하시나요?","tip":"don't speak는 '돈스피크'로 /t/를 거의 안 내고, Korean은 '커리언'으로 /r/."},{"id":"emergency-09","cat":"emergency","sit":"사고/조난","diff":"실전","en":"My friend was in an accident. We need an ambulance.","kr":"친구가 사고를 당했어요. 구급차가 필요해요.","tip":"accident는 '액시던트'로 /ks/, need an은 '니던'."},{"id":"emergency-10","cat":"emergency","sit":"분실/도난","diff":"실전","en":"Someone stole my bag on the subway.","kr":"지하철에서 누가 제 가방을 훔쳐 갔어요.","tip":"stole my는 '스톨마이', subway는 '서브웨이'로 /b/와 /w/."},{"id":"emergency-11","cat":"emergency","sit":"사고/조난","diff":"실전","en":"My apartment is on fire. Please send the fire department.","kr":"집에 불이 났어요. 소방서에 신고해 주세요.","tip":"apartment는 '어파트먼트'로 /t/를 약하게, fire department는 '파이어 디파트먼트'."},{"id":"emergency-12","cat":"emergency","sit":"긴급 전화","diff":"실전","en":"I think I'm being followed. What should I do?","kr":"누가 따라오는 것 같아요. 어떻게 해야 하나요?","tip":"being followed는 '비잉 팔로드'로 /w/, should I는 '슈디'로 /d/와 /aɪ/."},{"id":"emergency-13","cat":"emergency","sit":"길 잃음","diff":"실전","en":"Could you give me directions back to my hotel?","kr":"호텔로 돌아가는 길 좀 알려 주시겠어요?","tip":"directions는 '디렉션스'로 /ʃ/, back to는 '백투'."},{"id":"emergency-14","cat":"emergency","sit":"분실/도난","diff":"실전","en":"I can't find my passport. Where do I report it?","kr":"여권을 못 찾겠어요. 어디에 신고하나요?","tip":"can't find는 /t/를 거의 안 내고 '캔 파인드', report it은 '리포릿'으로 Flap-T."},{"id":"emergency-15","cat":"emergency","sit":"사고/조난","diff":"실전","en":"The car broke down on the highway. I need a tow truck.","kr":"고속도로에서 차가 고장 났어요. 견인차가 필요해요.","tip":"broke down은 '브로크다운', tow truck은 /oʊ/를 길게 '토우 트럭'."},{"id":"emergency-16","cat":"emergency","sit":"전화 통화","diff":"실전","en":"Could you stay on the line with me, please?","kr":"끊지 말고 통화해 주시겠어요?","tip":"stay on은 '스테이온'으로 /j/, with me는 '위드미'로 /ð/를 약하게."},{"id":"emergency-17","cat":"emergency","sit":"긴급 전화","diff":"돌발상황","en":"My son has a severe allergy. We need an ambulance right now.","kr":"아들이 심한 알레르기가 있어요. 지금 구급차가 필요해요.","tip":"severe는 '시비어'로 /v/, right now는 '롸잇나우'로 /t/와 /n/."},{"id":"emergency-18","cat":"emergency","sit":"사고/조난","diff":"돌발상황","en":"I'm trapped in the elevator and the doors won't open.","kr":"엘리베이터에 갇혔는데 문이 안 열려요.","tip":"trapped in은 '트랩틴'으로 /t/와 /ɪ/, won't open은 '원토픈'으로 /t/와 /oʊ/."},{"id":"emergency-19","cat":"emergency","sit":"긴급 전화","diff":"돌발상황","en":"There's a stranger at my door and I don't know him.","kr":"문 앞에 모르는 사람이 있어요.","tip":"There's a는 '데어저', don't know는 '돈노우'로 /t/를 거의 안 내요."},{"id":"emergency-20","cat":"emergency","sit":"분실/도난","diff":"돌발상황","en":"I got mugged last night. My phone and cash are gone.","kr":"어젯밤에 강도를 당했어요. 휴대폰과 현금이 없어졌어요.","tip":"got mugged는 Flap-T로 '갇머그드', are gone은 '어곤'으로 /r/을 살짝."},{"id":"emergency-21","cat":"emergency","sit":"긴급 전화","diff":"돌발상황","en":"I have chest pain and I feel faint. Please hurry.","kr":"가슴이 아프고 어지러워요. 빨리 와 주세요.","tip":"chest pain은 '체스트 페인'으로 /st/와 /p/, feel faint는 '필 페인트'로 /f/를 살려요."},{"id":"emergency-22","cat":"emergency","sit":"분실/도난","diff":"돌발상황","en":"I was robbed on the street. Could you help me call the police?","kr":"거리에서 도둑을 맞았어요. 경찰 부르는 것 좀 도와주시겠어요?","tip":"robbed on은 '랍던'으로 Flap-T, help me는 '헬프미'."},{"id":"emergency-23","cat":"emergency","sit":"사고/조난","diff":"돌발상황","en":"There's been a car crash and someone is injured.","kr":"차 사고가 났고 다친 사람이 있어요.","tip":"There's been은 '데어즈빈'으로 /z/와 /b/, injured는 '인저드'로 /dʒ/."},{"id":"emergency-24","cat":"emergency","sit":"사고/조난","diff":"돌발상황","en":"I'm hiding in a store. Please tell me what to do.","kr":"가게에 숨어 있어요. 어떻게 해야 하는지 알려 주세요.","tip":"hiding in은 '하이딩인'으로 /ŋ/와 /ɪ/, what to는 Flap-T로 '와러'에 가깝게."}]</script>
 <script>
-// --- 1. Canvas 기반 가상 아바타 립싱크 시각화 ---
-const canvas = document.getElementById('avatarCanvas');
-const ctx = canvas.getContext('2d');
-let isSpeaking = false;
-let mouthOpening = 0;
+(function(){
+'use strict';
 
-function drawAvatar() {
+// --- 0. 데이터 & 상수 ---
+var SENTENCES = JSON.parse(document.getElementById('sentenceData').textContent);
+var CATS = [
+{ id: 'cafe', emoji: '☕', name: '카페/식당' },
+{ id: 'airport', emoji: '✈️', name: '공항/입국' },
+{ id: 'hotel', emoji: '🏨', name: '호텔/숙박' },
+{ id: 'shopping', emoji: '🛍️', name: '쇼핑/마트' },
+{ id: 'taxi', emoji: '🚕', name: '택시/교통' },
+{ id: 'medical', emoji: '🏥', name: '병원/약국' },
+{ id: 'tour', emoji: '📍', name: '관광/티켓' },
+{ id: 'business', emoji: '🏢', name: '비즈니스/미팅' },
+{ id: 'emergency', emoji: '📞', name: '전화/긴급' }
+];
+var DIFFS = ['전체', '기초', '실전', '돌발상황'];
+
+var byId = {};
+SENTENCES.forEach(function(s){ byId[s.id] = s; });
+
+function catInfo(id){
+for (var i = 0; i < CATS.length; i++) { if (CATS[i].id === id) return CATS[i]; }
+return { id: id, emoji: '', name: id };
+}
+function catLabel(id){ var c = catInfo(id); return c.emoji + ' ' + c.name; }
+function diffKey(d){
+if (d === '기초') return 'basic';
+if (d === '실전') return 'real';
+return 'sudden';
+}
+function escapeHtml(str){
+return String(str).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+}
+function pad2(n){ return (n < 10 ? '0' : '') + n; }
+
+// --- 1. 로컬 저장소 ---
+var STORE_KEY = 'gaspeak_v2_store';
+function defaultStore(){ return { favs: [], best: {}, attempts: 0, history: [] }; }
+function loadStore(){
+try {
+var raw = localStorage.getItem(STORE_KEY);
+if (!raw) return defaultStore();
+var parsed = JSON.parse(raw);
+var s = defaultStore();
+if (parsed && typeof parsed === 'object') {
+if (Array.isArray(parsed.favs)) s.favs = parsed.favs;
+if (parsed.best && typeof parsed.best === 'object') s.best = parsed.best;
+if (typeof parsed.attempts === 'number') s.attempts = parsed.attempts;
+if (Array.isArray(parsed.history)) s.history = parsed.history.slice(0, 20);
+}
+return s;
+} catch (e) {
+return defaultStore();
+}
+}
+var store = loadStore();
+function saveStore(){
+try { localStorage.setItem(STORE_KEY, JSON.stringify(store)); } catch (e) {}
+}
+function isFav(id){ return store.favs.indexOf(id) >= 0; }
+function completedCount(){ return Object.keys(store.best).length; }
+function updateHeaderStat(){
+var el = document.getElementById('headerStat');
+if (el) el.textContent = '완료 ' + completedCount() + ' / ' + SENTENCES.length;
+}
+
+// --- 2. 앱 상태 ---
+var state = {
+tab: 'home',
+cat: 'cafe',
+diff: '전체',
+sit: '전체',
+currentId: 'cafe-01',
+sitCat: '전체',
+sitDiff: '전체',
+sitFavOnly: false,
+search: ''
+};
+var tipOpen = true;
+
+function homeList(){
+return SENTENCES.filter(function(s){
+return s.cat === state.cat &&
+(state.diff === '전체' || s.diff === state.diff) &&
+(state.sit === '전체' || s.sit === state.sit);
+});
+}
+function ensureCurrentSentence(){
+var list = homeList();
+if (!list.length) { state.diff = '전체'; state.sit = '전체'; list = homeList(); }
+var found = false;
+for (var i = 0; i < list.length; i++) { if (list[i].id === state.currentId) { found = true; break; } }
+if (!found) state.currentId = list[0].id;
+}
+
+// --- 3. Canvas 기반 가상 아바타 립싱크 시각화 ---
+var canvas = document.getElementById('avatarCanvas');
+var ctx = canvas.getContext('2d');
+var isSpeaking = false;
+var mouthOpening = 0;
+
+function drawAvatar(){
 ctx.clearRect(0, 0, canvas.width, canvas.height);
-
 // 얼굴 스킨
 ctx.beginPath();
 ctx.arc(70, 70, 50, 0, Math.PI * 2);
 ctx.fillStyle = '#FCE7F3';
 ctx.fill();
-
-// 헤어 스타일 (미국인 캐릭터 표현)
+// 헤어 스타일
 ctx.beginPath();
 ctx.arc(70, 60, 52, Math.PI * 0.8, Math.PI * 2.2);
 ctx.fillStyle = '#F59E0B';
 ctx.fill();
-
 // 눈
 ctx.beginPath();
 ctx.arc(52, 62, 5, 0, Math.PI * 2);
 ctx.arc(88, 62, 5, 0, Math.PI * 2);
 ctx.fillStyle = '#1E293B';
 ctx.fill();
-
 // 입 (립싱크 애니메이션 연동)
 ctx.beginPath();
 if (isSpeaking) {
 mouthOpening = Math.sin(Date.now() * 0.015) * 12 + 10;
 ctx.ellipse(70, 88, 14, Math.max(3, mouthOpening), 0, 0, Math.PI * 2);
 ctx.fillStyle = '#E11D48';
+ctx.fill();
 } else {
 ctx.arc(70, 85, 10, 0.1 * Math.PI, 0.9 * Math.PI);
 ctx.lineWidth = 3;
 ctx.strokeStyle = '#E11D48';
 ctx.stroke();
 }
-if (isSpeaking) ctx.fill();
-
 requestAnimationFrame(drawAvatar);
 }
 drawAvatar();
 
-// --- 2. Web Speech API (TTS) 원어민 발음 들려주기 ---
-function playNativeAudio(rate = 1.0) {
-if ('speechSynthesis' in window) {
-window.speechSynthesis.cancel();
-const text = document.getElementById('targetSentence').innerText;
-const utterance = new SpeechSynthesisUtterance(text);
-utterance.lang = 'en-US'; // 미국 표준 발음(GA) 지정
-utterance.rate = rate;
-
-utterance.onstart = () => { isSpeaking = true; };
-utterance.onend = () => { isSpeaking = false; };
-utterance.onerror = () => { isSpeaking = false; };
-
-window.speechSynthesis.speak(utterance);
-} else {
+// --- 4. Web Speech API (TTS) 원어민 발음 들려주기 ---
+function playNativeAudio(rate){
+var cur = byId[state.currentId];
+if (!cur) return;
+if (!('speechSynthesis' in window)) {
 alert('이 브라우저는 음성 합성을 지원하지 않습니다.');
+return;
+}
+window.speechSynthesis.cancel();
+var utterance = new SpeechSynthesisUtterance(cur.en);
+utterance.lang = 'en-US'; // 미국 표준 발음(GA) 지정
+utterance.rate = rate || 1.0;
+try {
+var voices = window.speechSynthesis.getVoices();
+var usVoice = null;
+for (var i = 0; i < voices.length; i++) {
+if (/^en[-_]US/i.test(voices[i].lang)) { usVoice = voices[i]; break; }
+}
+if (!usVoice) {
+for (var j = 0; j < voices.length; j++) {
+if (/^en/i.test(voices[j].lang)) { usVoice = voices[j]; break; }
+}
+}
+if (usVoice) utterance.voice = usVoice;
+} catch (e) {}
+utterance.onstart = function(){ isSpeaking = true; };
+utterance.onend = function(){ isSpeaking = false; };
+utterance.onerror = function(){ isSpeaking = false; };
+window.speechSynthesis.speak(utterance);
+}
+
+// --- 5. Web Audio API 마이크 실시간 녹음 & 파형 애니메이션 ---
+var isRecording = false;
+var mediaStream = null;
+var audioCtx = null, analyser = null, microphone = null, javascriptNode = null;
+
+var SpeechRecognitionCtor = window.SpeechRecognition || window.webkitSpeechRecognition || null;
+var recognition = null;
+var recActive = false;
+var recFinalText = '';
+var recInterimText = '';
+var recError = null;
+
+function sleep(ms){
+return new Promise(function(res){ setTimeout(res, ms); });
+}
+
+function cleanupAudio(){
+if (javascriptNode) {
+javascriptNode.onaudioprocess = null;
+try { javascriptNode.disconnect(); } catch (e) {}
+javascriptNode = null;
+}
+if (microphone) {
+try { microphone.disconnect(); } catch (e) {}
+microphone = null;
+}
+if (analyser) {
+try { analyser.disconnect(); } catch (e) {}
+analyser = null;
+}
+if (mediaStream) {
+mediaStream.getTracks().forEach(function(track){ track.stop(); });
+mediaStream = null;
+}
+if (audioCtx) {
+try { audioCtx.close(); } catch (e) {}
+audioCtx = null;
 }
 }
 
-// --- 3. Web Audio API 마이크 실시간 녹음 & 파형 애니메이션 ---
-let isRecording = false;
-let mediaStream = null;
-let audioCtx, analyser, microphone, javascriptNode;
+function setWaveIdle(){
+var waveBars = document.querySelectorAll('#waveform .wave-bar');
+for (var i = 0; i < waveBars.length; i++) {
+waveBars[i].style.height = '8px';
+waveBars[i].style.background = '#334155';
+}
+}
 
-async function toggleRecording() {
-const recordBtn = document.getElementById('recordBtn');
-const statusText = document.getElementById('recordStatus');
-const reportSheet = document.getElementById('reportSheet');
+async function startRecording(){
+var recordBtn = document.getElementById('recordBtn');
+var statusText = document.getElementById('recordStatus');
 
-if (!isRecording) {
 if (!window.isSecureContext || !navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
 alert('로컬 파일(file://, content://)에서는 브라우저 보안상 마이크가 차단됩니다.\nhttps:// 주소나 http://localhost에서 열어 주세요.');
 return;
@@ -495,27 +859,62 @@ microphone.connect(analyser);
 analyser.connect(javascriptNode);
 javascriptNode.connect(audioCtx.destination);
 
-const waveBars = document.querySelectorAll('.wave-bar');
-javascriptNode.onaudioprocess = () => {
+var waveBars = document.querySelectorAll('#waveform .wave-bar');
+javascriptNode.onaudioprocess = function(){
 if (!isRecording) return;
-const array = new Uint8Array(analyser.frequencyBinCount);
+var array = new Uint8Array(analyser.frequencyBinCount);
 analyser.getByteFrequencyData(array);
-
-waveBars.forEach((bar, index) => {
-const val = array[index] || 0;
-bar.style.height = Math.max(6, val / 4) + 'px';
-bar.style.background = '#10B981';
-});
+for (var i = 0; i < waveBars.length; i++) {
+var val = array[i] || 0;
+waveBars[i].style.height = Math.max(6, val / 4) + 'px';
+waveBars[i].style.background = '#10B981';
+}
 };
+
+// 음성 인식 시작 (지원 브라우저에서만)
+recFinalText = '';
+recInterimText = '';
+recError = null;
+recActive = false;
+if (SpeechRecognitionCtor) {
+try {
+recognition = new SpeechRecognitionCtor();
+recognition.lang = 'en-US';
+recognition.continuous = true;
+recognition.interimResults = true;
+recognition.maxAlternatives = 1;
+recognition.onresult = function(ev){
+var fin = '', inter = '';
+for (var i = ev.resultIndex; i < ev.results.length; i++) {
+var r = ev.results[i];
+if (r.isFinal) fin += r[0].transcript + ' ';
+else inter += r[0].transcript + ' ';
+}
+if (fin) recFinalText = (recFinalText + ' ' + fin).trim();
+recInterimText = inter.trim();
+};
+recognition.onerror = function(ev){
+recError = (ev && ev.error) ? ev.error : 'error';
+};
+recognition.onend = function(){ recActive = false; };
+recognition.start();
+recActive = true;
+} catch (e) {
+recError = 'start-failed';
+recognition = null;
+recActive = false;
+}
+}
 
 isRecording = true;
 recordBtn.classList.add('recording');
 recordBtn.innerText = '⏹️';
 statusText.innerText = '말하는 중... (완료 시 버튼 클릭)';
-reportSheet.style.display = 'none';
+document.getElementById('reportSheet').style.display = 'none';
 
 } catch (err) {
 console.error(err);
+cleanupAudio();
 if (err.name === 'NotAllowedError' || err.name === 'PermissionDeniedError') {
 alert('마이크 권한이 거부되었습니다.\n브라우저 주소창 왼쪽 아이콘(사이트 설정)에서 마이크를 허용해 주세요.');
 } else if (err.name === 'NotFoundError' || err.name === 'DevicesNotFoundError') {
@@ -526,55 +925,604 @@ alert('다른 앱이 마이크를 사용 중입니다. 종료 후 다시 시도�
 alert('마이크 실행 오류: ' + (err.message || err.name));
 }
 }
-} else {
-// 녹음 중지 및 평가 결과 생성
+}
+
+async function stopRecording(){
+var recordBtn = document.getElementById('recordBtn');
+var statusText = document.getElementById('recordStatus');
+
 isRecording = false;
-if (javascriptNode) {
-javascriptNode.onaudioprocess = null;
-javascriptNode.disconnect();
-javascriptNode = null;
-}
-if (microphone) {
-microphone.disconnect();
-microphone = null;
-}
-if (analyser) {
-analyser.disconnect();
-analyser = null;
-}
-if (mediaStream) {
-mediaStream.getTracks().forEach(track => track.stop());
-mediaStream = null;
-}
-if (audioCtx) {
-audioCtx.close();
-audioCtx = null;
-}
+cleanupAudio();
 
 recordBtn.classList.remove('recording');
 recordBtn.innerText = '🎙️';
+setWaveIdle();
+
+var cur = byId[state.currentId];
+var heard = '';
+var err = recError;
+var supported = !!SpeechRecognitionCtor;
+
+if (recognition) {
+try { recognition.stop(); } catch (e) {}
+var waited = 0;
+while (recActive && waited < 1400) {
+await sleep(80);
+waited += 80;
+}
+heard = (recFinalText + ' ' + recInterimText).trim();
+err = recError;
+try {
+recognition.onresult = null;
+recognition.onerror = null;
+recognition.onend = null;
+recognition.abort();
+} catch (e) {}
+recognition = null;
+recActive = false;
+}
+
 statusText.innerText = '평가 분석 완료!';
+evaluateAndRender(cur, heard, err, supported);
+}
 
-const waveBars = document.querySelectorAll('.wave-bar');
-waveBars.forEach(bar => { bar.style.height = '8px'; bar.style.background = '#334155'; });
-
-// 실시간 GA 발음 정밀 평가 리포트 출력
-renderAssessmentReport();
+async function toggleRecording(){
+if (!isRecording) {
+await startRecording();
+} else {
+await stopRecording();
 }
 }
 
-// --- 4. 정밀 평가 결과 생성 및 시각화 ---
-function renderAssessmentReport() {
-const reportSheet = document.getElementById('reportSheet');
-
-// 시뮬레이션된 정밀 분석 점수 반영 (실제 서버 연동 시 API 응답값 대입)
-document.getElementById('scoreAcc').innerText = Math.floor(Math.random() * 15) + 82;
-document.getElementById('scoreFlu').innerText = Math.floor(Math.random() * 15) + 80;
-document.getElementById('scorePro').innerText = Math.floor(Math.random() * 15) + 83;
-
-reportSheet.style.display = 'flex';
-reportSheet.scrollIntoView({ behavior: 'smooth' });
+// --- 6. 실제 인식 문장 vs 정답 문장 비교 (단어 단위) ---
+function normalizeWords(str){
+return String(str).toLowerCase()
+.replace(/[’']/g, '')
+.replace(/[^a-z0-9\s]/g, ' ')
+.split(/\s+/)
+.filter(function(w){ return w.length > 0; });
 }
+
+function levenshtein(a, b){
+var m = a.length, n = b.length;
+if (m === 0) return n;
+if (n === 0) return m;
+var prev = new Array(n + 1);
+var cur = new Array(n + 1);
+for (var j = 0; j <= n; j++) prev[j] = j;
+for (var i = 1; i <= m; i++) {
+cur[0] = i;
+for (var k = 1; k <= n; k++) {
+var cost = a.charAt(i - 1) === b.charAt(k - 1) ? 0 : 1;
+cur[k] = Math.min(prev[k] + 1, cur[k - 1] + 1, prev[k - 1] + cost);
+}
+for (var t = 0; t <= n; t++) prev[t] = cur[t];
+}
+return prev[n];
+}
+
+function wordSim(a, b){
+if (a === b) return 1;
+var maxLen = Math.max(a.length, b.length);
+if (maxLen === 0) return 0;
+var d = levenshtein(a, b);
+return Math.max(0, 1 - d / maxLen);
+}
+
+function alignWords(target, spoken){
+var n = target.length, m = spoken.length;
+var dp = [];
+for (var i = 0; i <= n; i++) {
+dp.push(new Array(m + 1).fill(0));
+dp[i][0] = i;
+}
+for (var j = 0; j <= m; j++) dp[0][j] = j;
+for (var a = 1; a <= n; a++) {
+for (var b = 1; b <= m; b++) {
+var sim = wordSim(target[a - 1], spoken[b - 1]);
+var sub = dp[a - 1][b - 1] + (1 - sim);
+var del = dp[a - 1][b] + 1;
+var ins = dp[a][b - 1] + 1;
+dp[a][b] = Math.min(sub, del, ins);
+}
+}
+var ops = [];
+var x = n, y = m;
+while (x > 0 && y > 0) {
+var s = wordSim(target[x - 1], spoken[y - 1]);
+var subCost = 1 - s;
+if (Math.abs(dp[x][y] - (dp[x - 1][y - 1] + subCost)) < 1e-9) {
+ops.push({ tw: target[x - 1], sw: spoken[y - 1], sim: s });
+x--; y--;
+} else if (Math.abs(dp[x][y] - (dp[x - 1][y] + 1)) < 1e-9) {
+ops.push({ tw: target[x - 1], sw: null, sim: 0 });
+x--;
+} else {
+y--;
+}
+}
+while (x > 0) {
+ops.push({ tw: target[x - 1], sw: null, sim: 0 });
+x--;
+}
+ops.reverse();
+return ops;
+}
+
+function compareSentence(targetEn, heard){
+var tw = normalizeWords(targetEn);
+var sw = normalizeWords(heard);
+var ops = alignWords(tw, sw);
+var good = 0, warn = 0, bad = 0, simSum = 0;
+ops.forEach(function(op){
+if (op.sw !== null && op.sim >= 0.85) { op.status = 'good'; good++; }
+else if (op.sw !== null && op.sim >= 0.5) { op.status = 'warn'; warn++; }
+else { op.status = 'bad'; bad++; }
+simSum += op.sim;
+});
+var n = tw.length || 1;
+var matched = good + warn;
+var extra = Math.max(0, sw.length - matched);
+var acc = Math.round(100 * (good + warn * 0.5) / n);
+var flu = Math.round(100 * matched / (n + extra));
+var pro = Math.round(100 * simSum / n);
+var total = Math.round((acc + flu + pro) / 3);
+function clamp(v){ return Math.max(0, Math.min(100, v)); }
+return { ops: ops, acc: clamp(acc), flu: clamp(flu), pro: clamp(pro), total: clamp(total), extra: extra, good: good, warn: warn, bad: bad };
+}
+
+function evaluateAndRender(sentence, heard, err, supported){
+var sheet = document.getElementById('reportSheet');
+var body = document.getElementById('reportBody');
+var status = document.getElementById('reportStatus');
+var words = normalizeWords(heard);
+
+if (!supported || words.length === 0) {
+status.textContent = supported ? '인식 없음' : '분석 불가';
+status.style.color = '#FBBF24';
+var sub = !supported
+? '이 브라우저는 음성 인식(SpeechRecognition)을 지원하지 않아 채점할 수 없습니다. Chrome 최신 버전에서 다시 시도해 주세요.'
+: (err ? '음성 인식 오류(' + escapeHtml(String(err)) + ')로 인식된 문장이 없습니다. 조용한 곳에서 다시 시도해 주세요.' : '마이크 가까이에서 또렷하게 읽으면 인식된 문장과 비교해 채점합니다.');
+body.innerHTML = '<div class="notice-box">🎙️ 음성 인식을 지원하지 않거나 인식된 문장이 없습니다.<br><span class="notice-sub">' + sub + '</span></div>';
+sheet.style.display = 'flex';
+try { sheet.scrollIntoView({ behavior: 'smooth', block: 'nearest' }); } catch (e) {}
+return;
+}
+
+var result = compareSentence(sentence.en, heard);
+
+// 저장: 완료 문장(최고점), 총 연습 횟수, 최근 이력 20건
+store.attempts = (store.attempts || 0) + 1;
+store.history.unshift({ id: sentence.id, score: result.total, acc: result.acc, flu: result.flu, pro: result.pro, ts: Date.now() });
+if (store.history.length > 20) store.history = store.history.slice(0, 20);
+if (!store.best[sentence.id] || store.best[sentence.id] < result.total) store.best[sentence.id] = result.total;
+saveStore();
+updateHeaderStat();
+
+status.textContent = '분석 완료';
+status.style.color = '#10B981';
+
+var badgesHtml = '';
+result.ops.forEach(function(op){
+var tipTxt;
+if (op.status === 'good') tipTxt = Math.round(op.sim * 100) + '%';
+else if (op.status === 'warn') tipTxt = Math.round(op.sim * 100) + '%';
+else tipTxt = op.sw ? '→ ' + escapeHtml(op.sw) : '누락';
+badgesHtml += '<div class="word-badge ' + op.status + '">' + escapeHtml(op.tw) + ' <span class="phoneme-tip">' + tipTxt + '</span></div>';
+});
+
+var worst = null;
+result.ops.forEach(function(op){
+if (op.status !== 'good' && (!worst || op.sim < worst.sim)) worst = op;
+});
+var feedback;
+if (!worst) {
+feedback = '💡 <strong>AI 발음 코칭:</strong> 완벽에 가까워요! 모든 단어가 정확히 인식됐어요. 이제 속도와 억양을 유지하며 한 번 더 읽어 보세요.<br>발음 포인트: ' + escapeHtml(sentence.tip);
+} else {
+var what = worst.sw ? '‘' + escapeHtml(worst.sw) + '’(으)로 인식됐어요' : '인식되지 않았어요';
+feedback = '💡 <strong>AI 발음 코칭:</strong> ‘' + escapeHtml(worst.tw) + '’ 부분이 ' + what + '. 다시 들은 뒤 천천히 따라 읽어 보세요.<br>발음 포인트: ' + escapeHtml(sentence.tip);
+}
+
+body.innerHTML =
+'<div class="scores-grid">' +
+'<div class="score-card"><div class="score-val">' + result.acc + '</div><div class="score-lbl">정확도 (Accuracy)</div></div>' +
+'<div class="score-card"><div class="score-val">' + result.flu + '</div><div class="score-lbl">유창성 (Fluency)</div></div>' +
+'<div class="score-card"><div class="score-val">' + result.pro + '</div><div class="score-lbl">발음 매칭 (Pronunciation)</div></div>' +
+'</div>' +
+'<div class="phoneme-analysis-box"><div class="box-title">🔍 단어별 일치도 (정답 문장 기준)</div><div class="phoneme-words">' + badgesHtml + '</div></div>' +
+'<div class="phoneme-analysis-box"><div class="box-title">🎧 인식된 문장</div><div class="heard-text">' + escapeHtml(heard) + '</div></div>' +
+'<div class="ai-feedback-card">' + feedback + '</div>';
+
+sheet.style.display = 'flex';
+try { sheet.scrollIntoView({ behavior: 'smooth', block: 'nearest' }); } catch (e) {}
+}
+
+function resetReportUI(){
+var sheet = document.getElementById('reportSheet');
+if (sheet) sheet.style.display = 'none';
+var body = document.getElementById('reportBody');
+if (body) body.innerHTML = '';
+var statusText = document.getElementById('recordStatus');
+if (statusText) statusText.textContent = '버튼을 누르고 문장을 따라 읽으세요';
+}
+
+// --- 7. 홈 화면 렌더링 ---
+function buildCategoryBar(){
+var bar = document.getElementById('categoryBar');
+bar.innerHTML = '';
+CATS.forEach(function(c){
+var b = document.createElement('button');
+b.className = 'chip';
+b.type = 'button';
+b.innerHTML = c.emoji + ' ' + c.name;
+b.setAttribute('data-cat', c.id);
+b.addEventListener('click', function(){
+if (isRecording) return;
+selectCategory(c.id);
+});
+bar.appendChild(b);
+});
+}
+function updateCategoryBar(){
+var chips = document.querySelectorAll('#categoryBar .chip');
+for (var i = 0; i < chips.length; i++) {
+chips[i].classList.toggle('active', chips[i].getAttribute('data-cat') === state.cat);
+}
+}
+function buildDiffChips(){
+var box = document.getElementById('diffChips');
+box.innerHTML = '';
+DIFFS.forEach(function(d){
+var b = document.createElement('button');
+b.type = 'button';
+b.className = 'diff-chip';
+b.textContent = d;
+b.setAttribute('data-diff', d);
+b.addEventListener('click', function(){
+if (isRecording) return;
+applyDiffFilter(d);
+});
+box.appendChild(b);
+});
+}
+function applyDiffFilter(d){
+state.diff = d;
+if (homeList().length === 0) state.sit = '전체';
+ensureCurrentSentence();
+resetReportUI();
+renderHome();
+}
+function renderSitSelect(){
+var sel = document.getElementById('sitSelect');
+var sits = [];
+SENTENCES.forEach(function(s){
+if (s.cat === state.cat && sits.indexOf(s.sit) < 0) sits.push(s.sit);
+});
+if (sits.indexOf(state.sit) < 0) state.sit = '전체';
+sel.innerHTML = '';
+var all = document.createElement('option');
+all.value = '전체';
+all.textContent = '상황: 전체';
+sel.appendChild(all);
+sits.forEach(function(t){
+var cnt = SENTENCES.filter(function(s){ return s.cat === state.cat && s.sit === t; }).length;
+var o = document.createElement('option');
+o.value = t;
+o.textContent = '상황: ' + t + ' (' + cnt + ')';
+sel.appendChild(o);
+});
+sel.value = state.sit;
+}
+function selectCategory(catId){
+state.cat = catId;
+state.diff = '전체';
+state.sit = '전체';
+var first = SENTENCES.filter(function(s){ return s.cat === catId; })[0];
+if (first) state.currentId = first.id;
+resetReportUI();
+renderHome();
+}
+
+function renderHome(){
+updateCategoryBar();
+var chips = document.querySelectorAll('#diffChips .diff-chip');
+for (var i = 0; i < chips.length; i++) {
+chips[i].classList.toggle('active', chips[i].getAttribute('data-diff') === state.diff);
+}
+renderSitSelect();
+
+var list = homeList();
+ensureCurrentSentence();
+var cur = byId[state.currentId];
+var idx = 0;
+for (var k = 0; k < list.length; k++) { if (list[k].id === state.currentId) { idx = k; break; } }
+
+document.getElementById('tagCat').textContent = catLabel(cur.cat);
+document.getElementById('tagSit').textContent = cur.sit;
+var td = document.getElementById('tagDiff');
+td.textContent = cur.diff;
+td.className = 'tag-diff diff-' + diffKey(cur.diff);
+document.getElementById('targetSentence').textContent = '"' + cur.en + '"';
+document.getElementById('krSentence').textContent = cur.kr;
+document.getElementById('tipBox').innerHTML = '💡 <strong>발음 포인트</strong> · ' + escapeHtml(cur.tip);
+document.getElementById('counter').textContent = (idx + 1) + ' / ' + list.length;
+
+var fav = document.getElementById('btnFav');
+fav.textContent = isFav(cur.id) ? '⭐' : '☆';
+fav.classList.toggle('active', isFav(cur.id));
+updateHeaderStat();
+}
+
+function stepSentence(delta){
+if (isRecording) return;
+var list = homeList();
+if (!list.length) return;
+var idx = 0;
+for (var i = 0; i < list.length; i++) { if (list[i].id === state.currentId) { idx = i; break; } }
+idx = (idx + delta + list.length) % list.length;
+state.currentId = list[idx].id;
+resetReportUI();
+renderHome();
+}
+
+function randomSentence(){
+if (isRecording) return;
+var list = homeList();
+if (list.length < 2) return;
+var idx = 0;
+do { idx = Math.floor(Math.random() * list.length); } while (list[idx].id === state.currentId);
+state.currentId = list[idx].id;
+resetReportUI();
+renderHome();
+}
+
+function toggleFav(){
+if (isRecording) return;
+var cur = byId[state.currentId];
+if (!cur) return;
+var i = store.favs.indexOf(cur.id);
+if (i >= 0) store.favs.splice(i, 1);
+else store.favs.push(cur.id);
+saveStore();
+renderHome();
+}
+
+function openSentence(id){
+var s = byId[id];
+if (!s) return;
+state.cat = s.cat;
+state.diff = '전체';
+state.sit = '전체';
+state.currentId = id;
+resetReportUI();
+switchTab('home');
+}
+
+// --- 8. 장소별 탭 ---
+function renderPlaces(){
+var grid = document.getElementById('placesGrid');
+grid.innerHTML = '';
+CATS.forEach(function(c){
+var list = SENTENCES.filter(function(s){ return s.cat === c.id; });
+var done = list.filter(function(s){ return !!store.best[s.id]; }).length;
+var pct = Math.round(done / list.length * 100);
+var card = document.createElement('button');
+card.type = 'button';
+card.className = 'place-card';
+card.innerHTML =
+'<div class="place-emoji">' + c.emoji + '</div>' +
+'<div class="place-name">' + c.name + '</div>' +
+'<div class="place-meta">총 ' + list.length + '문장 · 8/8/8</div>' +
+'<div class="place-done">완료 ' + done + ' / ' + list.length + ' · ' + pct + '%</div>' +
+'<div class="progress"><div class="progress-fill" style="width:' + pct + '%"></div></div>';
+card.addEventListener('click', function(){
+if (isRecording) return;
+selectCategory(c.id);
+switchTab('home');
+});
+grid.appendChild(card);
+});
+}
+
+// --- 9. 상황별 탭 ---
+function buildSituationFilters(){
+var cs = document.getElementById('sitCatSelect');
+cs.innerHTML = '';
+var all = document.createElement('option');
+all.value = '전체';
+all.textContent = '장소: 전체';
+cs.appendChild(all);
+CATS.forEach(function(c){
+var o = document.createElement('option');
+o.value = c.id;
+o.textContent = c.emoji + ' ' + c.name;
+cs.appendChild(o);
+});
+var ds = document.getElementById('sitDiffSelect');
+ds.innerHTML = '';
+DIFFS.forEach(function(d){
+var o = document.createElement('option');
+o.value = d;
+o.textContent = '난이도: ' + d;
+ds.appendChild(o);
+});
+}
+
+function renderSituations(){
+var q = state.search.trim().toLowerCase();
+var list = SENTENCES.filter(function(s){
+if (state.sitCat !== '전체' && s.cat !== state.sitCat) return false;
+if (state.sitDiff !== '전체' && s.diff !== state.sitDiff) return false;
+if (state.sitFavOnly && !isFav(s.id)) return false;
+if (q) {
+var hay = (s.en + ' ' + s.kr + ' ' + s.tip + ' ' + s.sit + ' ' + catLabel(s.cat)).toLowerCase();
+if (hay.indexOf(q) < 0) return false;
+}
+return true;
+});
+document.getElementById('sitCount').textContent = '검색 결과 ' + list.length + '문장 (전체 ' + SENTENCES.length + '문장)';
+var box = document.getElementById('sitList');
+box.innerHTML = '';
+if (!list.length) {
+box.innerHTML = '<div class="empty-msg">조건에 맞는 문장이 없습니다. 검색어나 필터를 바꿔 보세요.</div>';
+return;
+}
+list.forEach(function(s){
+var btn = document.createElement('button');
+btn.type = 'button';
+btn.className = 'sit-item';
+var c = catInfo(s.cat);
+btn.innerHTML =
+'<div class="sit-en">' + escapeHtml(s.en) + (isFav(s.id) ? ' <span class="fav-star">⭐</span>' : '') + '</div>' +
+'<div class="sit-kr">' + escapeHtml(s.kr) + '</div>' +
+'<div class="sit-meta">' +
+'<span class="mini-tag">' + c.emoji + ' ' + c.name + '</span>' +
+'<span class="mini-tag">' + escapeHtml(s.sit) + '</span>' +
+'<span class="tag-diff diff-' + diffKey(s.diff) + '">' + s.diff + '</span>' +
+(store.best[s.id] ? '<span class="mini-tag best-tag">최고 ' + store.best[s.id] + '점</span>' : '') +
+'</div>';
+btn.addEventListener('click', function(){ openSentence(s.id); });
+box.appendChild(btn);
+});
+}
+
+// --- 10. 리포트 탭 ---
+function renderReport(){
+var completed = Object.keys(store.best);
+var sum = 0;
+completed.forEach(function(k){ sum += store.best[k]; });
+var avg = completed.length ? Math.round(sum / completed.length) : null;
+document.getElementById('statAttempts').textContent = String(store.attempts || 0);
+document.getElementById('statDone').textContent = completed.length + ' / ' + SENTENCES.length;
+document.getElementById('statAvg').textContent = avg === null ? '–' : avg + '점';
+document.getElementById('statFav').textContent = String(store.favs.length);
+
+var box = document.getElementById('reportPlaces');
+box.innerHTML = '';
+CATS.forEach(function(c){
+var list = SENTENCES.filter(function(s){ return s.cat === c.id; });
+var done = list.filter(function(s){ return !!store.best[s.id]; }).length;
+var pct = Math.round(done / list.length * 100);
+var div = document.createElement('div');
+div.className = 'rp-item';
+div.innerHTML =
+'<div class="rp-head"><span>' + c.emoji + ' ' + c.name + '</span><span class="rp-count">' + done + ' / ' + list.length + ' · ' + pct + '%</span></div>' +
+'<div class="progress"><div class="progress-fill" style="width:' + pct + '%"></div></div>';
+box.appendChild(div);
+});
+
+var hbox = document.getElementById('historyList');
+hbox.innerHTML = '';
+if (!store.history.length) {
+hbox.innerHTML = '<div class="empty-msg">아직 연습 기록이 없습니다. 홈에서 문장을 따라 읽고 녹음하면 인식 결과와 점수가 여기에 쌓입니다.</div>';
+} else {
+store.history.forEach(function(h){
+var s = byId[h.id];
+if (!s) return;
+var d = new Date(h.ts);
+var timeStr = pad2(d.getMonth() + 1) + '/' + pad2(d.getDate()) + ' ' + pad2(d.getHours()) + ':' + pad2(d.getMinutes());
+var div = document.createElement('div');
+div.className = 'hist-item';
+div.innerHTML =
+'<div class="hist-top"><span class="hist-en">' + escapeHtml(s.en) + '</span><span class="hist-score">' + h.score + '점</span></div>' +
+'<div class="hist-meta">' + timeStr + ' · 정확도 ' + h.acc + ' · 유창성 ' + h.flu + ' · 발음 ' + h.pro + ' · ' + catInfo(s.cat).name + '</div>';
+hbox.appendChild(div);
+});
+}
+}
+
+// --- 11. 탭 전환 & 이벤트 연결 ---
+function switchTab(tab){
+state.tab = tab;
+var views = document.querySelectorAll('.view');
+for (var i = 0; i < views.length; i++) {
+views[i].classList.toggle('active', views[i].id === 'view-' + tab);
+}
+var navs = document.querySelectorAll('.nav-item');
+for (var j = 0; j < navs.length; j++) {
+navs[j].classList.toggle('active', navs[j].getAttribute('data-tab') === tab);
+}
+if (tab === 'home') { ensureCurrentSentence(); renderHome(); }
+else if (tab === 'places') renderPlaces();
+else if (tab === 'situations') renderSituations();
+else if (tab === 'report') renderReport();
+updateHeaderStat();
+var bodyEl = document.querySelector('#view-' + tab + ' .content-body');
+if (bodyEl) bodyEl.scrollTop = 0;
+}
+
+function bindEvents(){
+var navs = document.querySelectorAll('.nav-item');
+for (var i = 0; i < navs.length; i++) {
+(function(btn){
+btn.addEventListener('click', function(){
+if (isRecording) return;
+switchTab(btn.getAttribute('data-tab'));
+});
+})(navs[i]);
+}
+
+document.getElementById('btnPlay10').addEventListener('click', function(){ playNativeAudio(1.0); });
+document.getElementById('btnPlay075').addEventListener('click', function(){ playNativeAudio(0.75); });
+document.getElementById('btnPrev').addEventListener('click', function(){ stepSentence(-1); });
+document.getElementById('btnNext').addEventListener('click', function(){ stepSentence(1); });
+document.getElementById('btnRandom').addEventListener('click', randomSentence);
+document.getElementById('btnFav').addEventListener('click', toggleFav);
+document.getElementById('recordBtn').addEventListener('click', toggleRecording);
+
+document.getElementById('btnTip').addEventListener('click', function(){
+tipOpen = !tipOpen;
+var box = document.getElementById('tipBox');
+box.style.display = tipOpen ? 'block' : 'none';
+this.textContent = tipOpen ? '💡 발음 팁 숨기기' : '💡 발음 팁 보기';
+});
+
+document.getElementById('sitSelect').addEventListener('change', function(e){
+if (isRecording) { e.target.value = state.sit; return; }
+state.sit = e.target.value;
+if (homeList().length === 0) state.diff = '전체';
+ensureCurrentSentence();
+resetReportUI();
+renderHome();
+});
+
+document.getElementById('searchInput').addEventListener('input', function(e){
+state.search = e.target.value;
+renderSituations();
+});
+document.getElementById('sitCatSelect').addEventListener('change', function(e){
+state.sitCat = e.target.value;
+renderSituations();
+});
+document.getElementById('sitDiffSelect').addEventListener('change', function(e){
+state.sitDiff = e.target.value;
+renderSituations();
+});
+document.getElementById('favFilterBtn').addEventListener('click', function(){
+state.sitFavOnly = !state.sitFavOnly;
+this.classList.toggle('active', state.sitFavOnly);
+renderSituations();
+});
+document.getElementById('resetBtn').addEventListener('click', function(){
+if (!window.confirm('연습 기록과 즐겨찾기를 모두 초기화할까요?')) return;
+store = defaultStore();
+saveStore();
+resetReportUI();
+renderReport();
+renderHome();
+updateHeaderStat();
+});
+}
+
+// --- 12. 초기화 ---
+buildCategoryBar();
+buildDiffChips();
+buildSituationFilters();
+bindEvents();
+ensureCurrentSentence();
+renderHome();
+
+})();
 </script>
 </body>
 </html>
